@@ -1,0 +1,122 @@
+# Compila o APK Android (Capacitor) e publica na release fixa "android",
+# para o link de download ser estável:
+# https://github.com/karll0s/planner-faculdade/releases/download/android/planner-universitario.apk
+#
+# A pasta android/ não fica no repositório: é gerada aqui com
+# `cap add android`. Os ícones também são gerados aqui, a partir de
+# public/favicon.svg (scripts/generate-icons.mjs + @capacitor/assets).
+# Assinatura: debug keystore do CI (instalável por sideload). Como a
+# chave muda a cada compilação, atualizar pode exigir desinstalar antes;
+# assinatura de release/Play Store é passo futuro.
+name: Android (APK)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # Build web com base '/' (origem https://localhost no Capacitor),
+      # diferente do build do GitHub Pages, que usa '/planner-faculdade/'.
+      - name: Build web para o Capacitor
+        run: npm run build:android
+
+      - name: Gerar projeto Android
+        run: npx cap add android
+
+      # Ícones a partir do favicon.svg: sharp renderiza o PNG fonte e o
+      # @capacitor/assets gera mipmaps/adaptive icons/splash.
+      - name: Gerar ícones do app
+        run: |
+          npm install --no-save --package-lock=false sharp@0.35 @capacitor/assets@4
+          node scripts/generate-icons.mjs
+          npx capacitor-assets generate --android
+
+      - name: Sincronizar assets e plugins
+        run: npx cap sync android
+
+      # Versão do app a partir do package.json (versionName) e um
+      # versionCode derivado dela (1.2.3 -> 10203).
+      - name: Aplicar versão do package.json
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          VERSION_CODE="$(node -p "const [a,b,c]=require('./package.json').version.split('.').map(Number); a*10000+b*100+c")"
+          echo "Versão $VERSION (versionCode $VERSION_CODE)"
+          sed -i "s/versionCode 1/versionCode $VERSION_CODE/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"$VERSION\"/" android/app/build.gradle
+          grep -E 'versionCode|versionName' android/app/build.gradle
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      # Capacitor 9 compila com compileSdk 37; garante a plataforma e as
+      # build-tools no SDK do runner (pacote da plataforma é 37.0).
+      - name: Instalar SDK Android 37
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0"
+
+      - name: Compilar APK (debug)
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Renomear APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk planner-universitario.apk
+
+      - name: Publicar APK como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-universitario-apk
+          path: planner-universitario.apk
+
+      # Release fixa "android" (prerelease): cria na primeira vez e
+      # substitui o asset nas seguintes, mantendo o link estável.
+      - name: Publicar APK na release "android"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          NOTES="APK do Planner Universitário v$VERSION (compilado do commit $GITHUB_SHA).
+
+          Assinado com a chave de debug do CI: ao atualizar, pode ser preciso desinstalar o app antes (os dados ficam no Firebase, é só entrar de novo)."
+          if gh release view android > /dev/null 2>&1; then
+            gh release upload android planner-universitario.apk --clobber
+            gh release edit android --title "Planner Universitário Android v$VERSION" --notes "$NOTES" --prerelease
+          else
+            gh release create android planner-universitario.apk \
+              --target "$GITHUB_SHA" \
+              --title "Planner Universitário Android v$VERSION" \
+              --notes "$NOTES" \
+              --prerelease
+          fi
