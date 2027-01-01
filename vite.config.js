@@ -1,3 +1,5 @@
+import process from 'node:process'
+
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
@@ -5,10 +7,15 @@ import { defineConfig } from 'vite'
 // O build de produção é publicado no GitHub Pages em
 // https://karll0s.github.io/planner-faculdade/, por isso os assets
 // precisam do prefixo do repositório. Em desenvolvimento (npm run dev)
-// a base continua sendo a raiz.
+// a base continua sendo a raiz. No app Android (Capacitor, origem
+// https://localhost) os assets também ficam na raiz: é o build com
+// CAPACITOR=1 (npm run build:android). O BrowserRouter usa
+// import.meta.env.BASE_URL como basename, então acompanha os dois casos.
+const isCapacitorBuild = process.env.CAPACITOR === '1'
+
 export default defineConfig(({ command }) => ({
   plugins: [react()],
-  base: command === 'build' ? '/planner-faculdade/' : '/',
+  base: command === 'build' && !isCapacitorBuild ? '/planner-faculdade/' : '/',
   build: {
     rolldownOptions: {
       output: {

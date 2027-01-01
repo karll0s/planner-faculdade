@@ -45,6 +45,7 @@ nuvem (Firebase), sincronizando entre aparelhos.
 - [Vite](https://vite.dev/) (build e servidor de desenvolvimento)
 - [Firebase](https://firebase.google.com/) Authentication + Cloud Firestore
 - CSS puro (sem framework), com variáveis para temas
+- [Capacitor](https://capacitorjs.com/) para o app Android (APK)
 - GitHub Actions + GitHub Pages para publicação automática
 
 ## Como rodar localmente
@@ -77,6 +78,32 @@ Todo push na branch `main` dispara o workflow
 lint, gera o build e publica no **GitHub Pages**. Como o Pages não conhece as
 rotas do React Router, o workflow copia o `index.html` para `404.html`, então
 links diretos como `/planner-faculdade/tarefas` também funcionam.
+
+## App Android (APK)
+
+O mesmo app também roda como aplicativo Android, empacotado com
+[Capacitor](https://capacitorjs.com/) (`io.github.karll0s.planner`) — mesma
+conta e mesmos dados do site.
+
+**Download:** [planner-universitario.apk](https://github.com/karll0s/planner-faculdade/releases/download/android/planner-universitario.apk)
+(release `android`, atualizada a cada compilação no GitHub Actions).
+
+Para instalar: baixe o APK no celular, abra o arquivo e permita a
+instalação de apps desconhecidos quando o Android pedir (é o aviso padrão
+para apps fora da Play Store).
+
+> **Assinatura:** por enquanto o APK é assinado com a chave de debug do CI,
+> que muda a cada compilação. Por isso, ao atualizar para um APK novo, pode
+> ser necessário desinstalar o app antes de instalar a versão nova — sem
+> perda: os dados ficam no Firebase, é só entrar de novo com e-mail e
+> senha. Assinatura de release (e Play Store) é um passo futuro.
+
+A compilação roda no workflow `.github/workflows/android.yml` (manual, em
+Actions → Android (APK) → Run workflow, ou ao publicar uma tag `v*`): ele
+gera o build web com base `/` (`npm run build:android`), cria a pasta
+`android/` com `cap add android` (ela não fica no repositório), gera os
+ícones a partir de `public/favicon.svg` e publica o APK na release
+`android`.
 
 ## Firebase
 

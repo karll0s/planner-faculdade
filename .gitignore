@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Capacitor/Android: a pasta android/ é gerada no CI (cap add android)
+# e os ícones em resources/ são gerados a partir do favicon.svg.
+android/
+resources/
+*.apk
+*.aab
+*.keystore
+*.jks
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
