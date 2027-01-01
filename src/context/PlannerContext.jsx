@@ -59,7 +59,6 @@ export function PlannerProvider({ children }) {
   const [configuracoes, setConfiguracoes] =
     useState(configuracoesPadrao);
 
-  const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
 
   // Para qual usuário os dados atuais foram carregados. Evita salvar
@@ -110,11 +109,9 @@ export function PlannerProvider({ children }) {
         );
 
         setCarregadoParaUid(usuario.uid);
-        setCarregando(false);
         setErro("");
       },
       () => {
-        setCarregando(false);
         setErro(
           "Não foi possível carregar seus dados. Verifique sua conexão e recarregue a página."
         );
@@ -400,9 +397,11 @@ export function PlannerProvider({ children }) {
         salvarPerfil,
         salvarConfiguracoes,
 
+        // Enquanto os dados desta conta não chegam (ex.: logo após
+        // trocar de login), mostra "carregando" em vez de dados velhos.
         carregando:
           carregandoAuth ||
-          (logado && carregando && !dadosCarregados),
+          (logado && !dadosCarregados && !erro),
         erro,
 
         adicionarMateria,
