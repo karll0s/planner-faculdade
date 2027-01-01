@@ -6,6 +6,8 @@ nuvem (Firebase), sincronizando entre aparelhos.
 
 **Site publicado:** https://karll0s.github.io/planner-faculdade/
 
+**App Android (APK):** [baixar o Planner Universitário para Android](https://github.com/karll0s/planner-faculdade/releases/download/android/planner-universitario.apk)
+
 > Feito para qualquer curso e universidade: nome, curso, campus e
 > semestre são editáveis no perfil.
 
@@ -40,6 +42,9 @@ nuvem (Firebase), sincronizando entre aparelhos.
 - **Configurações:** tema escuro, claro ou automático (segue o sistema), cor
   de destaque, primeiro dia da semana, formato de hora (24h/12h), intervalo
   da grade de horários e modo compacto.
+- **App Android:** o mesmo app empacotado com Capacitor, com APK
+  compilado automaticamente pelo GitHub Actions a cada push na `main`
+  (veja [Android (APK)](#android-apk)).
 - **Mobile-first:** navegação inferior fixa no celular (Início, Horários,
   Tarefas, Matérias e "Mais" com Notas, Perfil e Configurações), alvos de
   toque grandes, formulários em uma coluna e respeito às áreas seguras do
@@ -52,6 +57,7 @@ nuvem (Firebase), sincronizando entre aparelhos.
 - [React](https://react.dev/) 19 + [React Router](https://reactrouter.com/)
 - [Vite](https://vite.dev/) (build e servidor de desenvolvimento)
 - [Firebase](https://firebase.google.com/) Authentication + Cloud Firestore
+- [Capacitor](https://capacitorjs.com/) para o app Android (APK)
 - CSS puro (sem framework), com variáveis para temas
 - GitHub Actions + GitHub Pages para publicação automática
 
@@ -86,6 +92,24 @@ lint, gera o build e publica no **GitHub Pages**. Como o Pages não conhece as
 rotas do React Router, o workflow copia o `index.html` para `404.html`, então
 links diretos como `/planner-faculdade/tarefas` também funcionam.
 
+## Android (APK)
+
+O planner também é um app Android de verdade, empacotado com
+[Capacitor](https://capacitorjs.com/) a partir do mesmo código React.
+
+**[Baixar o APK](https://github.com/karll0s/planner-faculdade/releases/download/android/planner-universitario.apk)**
+— é só instalar no celular e entrar com a mesma conta do site; os dados
+ficam no Firebase e sincronizam entre os aparelhos.
+
+O APK é compilado pelo workflow
+[`.github/workflows/android.yml`](.github/workflows/android.yml) e
+publicado na release fixa
+[`android`](https://github.com/karll0s/planner-faculdade/releases/tag/android).
+Ele é assinado com a chave de debug do CI, então ao atualizar pode ser
+preciso desinstalar o app antes de instalar a versão nova (os dados não se
+perdem: é só entrar de novo). Assinatura de release e Play Store ficam para
+depois.
+
 ## Firebase
 
 O projeto usa o Firebase `meu-planner-universitario` (configuração pública em
@@ -111,7 +135,8 @@ Os dados de cada conta ficam em um único documento `users/{uid}` com
 
 ```
 planner-faculdade/
-├── .github/workflows/deploy.yml   # CI: lint + build + GitHub Pages
+├── .github/workflows/              # CI: deploy (Pages) + android (APK)
+├── capacitor.config.json           # configuração do app Android
 ├── firestore.rules                # regras de segurança do Firestore
 ├── index.html                     # página base (pt-BR)
 ├── public/favicon.svg
