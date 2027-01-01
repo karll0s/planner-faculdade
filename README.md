@@ -80,7 +80,7 @@ links diretos como `/planner-faculdade/tarefas` também funcionam.
 
 ## Firebase
 
-O projeto usa o Firebase `planner-ufc` (configuração pública em
+O projeto usa o Firebase `meu-planner-universitario` (configuração pública em
 [`src/firebase/config.js`](src/firebase/config.js) — a `apiKey` de um app web
 não é segredo; a proteção vem das regras e dos domínios autorizados).
 
