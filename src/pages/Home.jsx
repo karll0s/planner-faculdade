@@ -176,72 +176,33 @@ function Home() {
           </h2>
 
           <p>
-            Aqui está um resumo da sua vida acadêmica.
+            {new Date().toLocaleDateString("pt-BR", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+            })}
           </p>
         </div>
+
+        <div className="quick-actions">
+          <Link className="quick-action" to="/tarefas#nova-tarefa">
+            ＋ Tarefa
+          </Link>
+          <Link className="quick-action" to="/materias#nova-materia">
+            ＋ Matéria
+          </Link>
+        </div>
       </div>
 
-      {/* CARDS */}
-      <div className="dashboard-stats">
-
-        <div className="dashboard-card">
-          <span className="dashboard-card-icon">
-            📚
-          </span>
-
-          <div>
-            <span>Matérias</span>
-            <strong>{materias.length}</strong>
-          </div>
-        </div>
-
-        <div className="dashboard-card">
-          <span className="dashboard-card-icon">
-            📝
-          </span>
-
-          <div>
-            <span>Tarefas pendentes</span>
-            <strong>{tarefasPendentes.length}</strong>
-            {tarefasAtrasadas > 0 && (
-              <small className="dashboard-card-alert">
-                🚨 {tarefasAtrasadas}{" "}
-                {tarefasAtrasadas === 1
-                  ? "atrasada"
-                  : "atrasadas"}
-              </small>
-            )}
-          </div>
-        </div>
-
-        <div className="dashboard-card">
-          <span className="dashboard-card-icon">
-            ✅
-          </span>
-
-          <div>
-            <span>Concluídas</span>
-            <strong>{tarefasConcluidas.length}</strong>
-          </div>
-        </div>
-
-        <div className="dashboard-card">
-          <span className="dashboard-card-icon">
-            📊
-          </span>
-
-          <div>
-            <span>Média geral</span>
-
-            <strong>
-              {mediaGeral !== null
-                ? mediaGeral.toFixed(2)
-                : "--"}
-            </strong>
-          </div>
-        </div>
-
-      </div>
+      {tarefasAtrasadas > 0 && (
+        <Link className="overdue-banner" to="/tarefas">
+          🚨 {tarefasAtrasadas}{" "}
+          {tarefasAtrasadas === 1
+            ? "tarefa atrasada"
+            : "tarefas atrasadas"}{" "}
+          — tocar para ver
+        </Link>
+      )}
 
       {/* AULAS DE HOJE */}
       <section className="dashboard-section aulas-hoje">
@@ -263,6 +224,9 @@ function Home() {
           <div className="empty-state">
             <span>🌴</span>
             <p>Nenhuma aula hoje. Aproveite!</p>
+            <Link className="dashboard-link" to="/horarios">
+              Ver a semana
+            </Link>
           </div>
         ) : (
           <div className="dashboard-task-list">
@@ -419,6 +383,69 @@ function Home() {
         </section>
 
       </div>
+      {/* ESTATÍSTICAS (resumo, depois do dia) */}
+      {/* CARDS */}
+      <div className="dashboard-stats">
+
+        <div className="dashboard-card">
+          <span className="dashboard-card-icon">
+            📚
+          </span>
+
+          <div>
+            <span>Matérias</span>
+            <strong>{materias.length}</strong>
+          </div>
+        </div>
+
+        <div className="dashboard-card">
+          <span className="dashboard-card-icon">
+            📝
+          </span>
+
+          <div>
+            <span>Tarefas pendentes</span>
+            <strong>{tarefasPendentes.length}</strong>
+            {tarefasAtrasadas > 0 && (
+              <small className="dashboard-card-alert">
+                🚨 {tarefasAtrasadas}{" "}
+                {tarefasAtrasadas === 1
+                  ? "atrasada"
+                  : "atrasadas"}
+              </small>
+            )}
+          </div>
+        </div>
+
+        <div className="dashboard-card">
+          <span className="dashboard-card-icon">
+            ✅
+          </span>
+
+          <div>
+            <span>Concluídas</span>
+            <strong>{tarefasConcluidas.length}</strong>
+          </div>
+        </div>
+
+        <div className="dashboard-card">
+          <span className="dashboard-card-icon">
+            📊
+          </span>
+
+          <div>
+            <span>Média geral</span>
+
+            <strong>
+              {mediaGeral !== null
+                ? mediaGeral.toFixed(2)
+                : "--"}
+            </strong>
+          </div>
+        </div>
+
+      </div>
+
     </div>
   );
 }

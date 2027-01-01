@@ -13,14 +13,15 @@ nuvem (Firebase), sincronizando entre aparelhos.
 
 - **Conta com e-mail e senha** (Firebase Authentication) e dados por usuário
   no Firestore — cada pessoa só acessa os próprios dados.
-- **Início (dashboard):** resumo com total de matérias, tarefas pendentes
-  (com alerta de atrasadas), concluídas, média geral, **aulas de hoje** e
-  próximas tarefas.
+- **Início (dashboard):** o dia primeiro — **aulas de hoje**, alerta de
+  tarefas atrasadas, próximas tarefas e atalhos para criar tarefa/matéria;
+  as estatísticas (matérias, pendentes, concluídas e média geral) vêm depois.
 - **Matérias:** cadastro com código, professor, sala, cor e **vários horários
   por semana**; edição, exclusão (apaga as notas da matéria e desvincula as
   tarefas) e busca por nome, código ou professor.
-- **Horários:** grade semanal visual com as aulas posicionadas por dia e hora,
-  coluna do dia atual em destaque e legenda por cor.
+- **Horários:** grade semanal visual no desktop (dia atual em destaque) e,
+  no celular, visão por dia com seletor de dias e lista de aulas — sem
+  rolagem horizontal.
 - **Tarefas:** título, descrição, matéria, prazo e prioridade; concluir com um
   clique, editar, excluir com confirmação, filtros (todas, pendentes,
   concluídas, atrasadas), filtro por prioridade, busca e ordenação por prazo.
@@ -31,8 +32,12 @@ nuvem (Firebase), sincronizando entre aparelhos.
 - **Configurações:** tema escuro, claro ou automático (segue o sistema), cor
   de destaque, primeiro dia da semana, formato de hora (24h/12h), intervalo
   da grade de horários e modo compacto.
-- Interface responsiva (funciona no celular), em português, com navegação por
-  teclado e salvamento automático.
+- **Mobile-first:** navegação inferior fixa no celular (Início, Horários,
+  Tarefas, Matérias e "Mais" com Notas, Perfil e Configurações), alvos de
+  toque grandes, formulários em uma coluna e respeito às áreas seguras do
+  aparelho. Dá para **adicionar à tela inicial** como app (manifest PWA).
+  No desktop, a barra lateral continua. Interface em português, com
+  navegação por teclado e salvamento automático.
 
 ## Tecnologias
 

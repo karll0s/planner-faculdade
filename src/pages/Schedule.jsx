@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { usePlanner } from "../context/PlannerContext";
 
 const DIAS = [
@@ -84,6 +85,10 @@ function Schedule() {
   const diaHojeId =
     DIAS[new Date().getDay()].id;
 
+  // No celular a grade vira lista por dia; começa no dia de hoje.
+  const [diaSelecionado, setDiaSelecionado] =
+    useState(diaHojeId);
+
   /*
    * Organiza os dias de acordo com
    * a configuração escolhida.
@@ -154,6 +159,16 @@ function Schedule() {
     return resultado;
   }, [materias]);
 
+  const aulasDoDia = useMemo(
+    () =>
+      aulas
+        .filter((aula) => aula.dia === diaSelecionado)
+        .sort((a, b) =>
+          String(a.inicio).localeCompare(String(b.inicio))
+        ),
+    [aulas, diaSelecionado]
+  );
+
   /*
    * Horários exibidos na lateral.
    */
@@ -213,6 +228,87 @@ function Schedule() {
 
       {configuracaoValida && (
         <>
+          {/* VISÃO POR DIA (celular) */}
+          <div className="schedule-mobile">
+            <div
+              className="day-picker"
+              role="tablist"
+              aria-label="Dia da semana"
+            >
+              {diasOrdenados.map((dia) => (
+                <button
+                  key={dia.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={dia.id === diaSelecionado}
+                  className={
+                    dia.id === diaSelecionado
+                      ? "day-chip active"
+                      : "day-chip"
+                  }
+                  onClick={() => setDiaSelecionado(dia.id)}
+                >
+                  <span>{dia.curto}</span>
+                  {dia.id === diaHojeId && (
+                    <small>hoje</small>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {aulasDoDia.length === 0 ? (
+              <div className="empty-state">
+                <span>🌴</span>
+                <p>
+                  Nenhuma aula{" "}
+                  {diaSelecionado === diaHojeId
+                    ? "hoje"
+                    : "neste dia"}
+                  .
+                </p>
+                <Link
+                  className="dashboard-link"
+                  to="/materias#nova-materia"
+                >
+                  Cadastrar matéria
+                </Link>
+              </div>
+            ) : (
+              <ol className="day-class-list">
+                {aulasDoDia.map((aula) => (
+                  <li
+                    key={aula.id}
+                    className="day-class"
+                    style={{
+                      "--subject-color":
+                        aula.materia.cor || "#8b5cf6",
+                    }}
+                  >
+                    <div className="day-class-time">
+                      <strong>{aula.inicio}</strong>
+                      <span>{aula.fim}</span>
+                    </div>
+                    <div className="day-class-info">
+                      <strong>{aula.materia.nome}</strong>
+                      <span>
+                        {[
+                          aula.materia.codigo,
+                          aula.materia.sala
+                            ? `📍 ${aula.materia.sala}`
+                            : null,
+                          aula.materia.professor,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ") ||
+                          "Sem sala cadastrada"}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+
           <div className="schedule-wrapper">
 
             <div
@@ -469,6 +565,12 @@ function Schedule() {
                 Cadastre suas matérias para
                 começar a montar seu horário.
               </p>
+              <Link
+                className="dashboard-link"
+                to="/materias#nova-materia"
+              >
+                Cadastrar matéria
+              </Link>
             </div>
           )}
         </>

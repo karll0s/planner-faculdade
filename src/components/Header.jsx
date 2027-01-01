@@ -1,6 +1,6 @@
 import { useAuth } from "../context/AuthContext";
 import { sair } from "../firebase/auth";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function Header() {
   const { usuario } = useAuth();
@@ -22,11 +22,18 @@ function Header() {
   return (
     <header className="header">
 
-      <div className="header-title">
-
-        <h1>📚 Planner Universitário</h1>
-
-      </div>
+      <Link
+        className="header-title"
+        to="/"
+        aria-label="Planner Universitário — ir para o início"
+      >
+        <span className="header-logo" aria-hidden="true">
+          📚
+        </span>
+        <span className="header-name">
+          Planner Universitário
+        </span>
+      </Link>
 
 
       {usuario && (

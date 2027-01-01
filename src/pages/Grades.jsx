@@ -262,6 +262,7 @@ function Grades() {
       {/* FORMULÁRIO */}
 
       <form
+        id="nova-nota"
         className="grade-form"
         onSubmit={salvar}
       >
@@ -289,6 +290,8 @@ function Grades() {
               value={formulario.nome}
               onChange={alterarCampo}
               placeholder="Ex: Prova 1"
+              autoComplete="off"
+              enterKeyHint="next"
             />
           </label>
 
@@ -329,6 +332,8 @@ function Grades() {
               max="10"
               step="0.01"
               placeholder="0–10"
+              inputMode="decimal"
+              enterKeyHint="next"
             />
           </label>
 
@@ -342,6 +347,8 @@ function Grades() {
               onChange={alterarCampo}
               min="0.01"
               step="0.01"
+              inputMode="decimal"
+              enterKeyHint="done"
             />
           </label>
 

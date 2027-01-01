@@ -96,6 +96,8 @@ function Profile() {
             value={formulario.nome}
             onChange={alterarCampo}
             placeholder="Seu nome"
+            autoComplete="name"
+            enterKeyHint="next"
           />
         </label>
 
@@ -109,6 +111,8 @@ function Profile() {
             value={formulario.curso}
             onChange={alterarCampo}
             placeholder="Ex: Sistemas de Informação"
+            autoComplete="off"
+            enterKeyHint="next"
           />
         </label>
 
@@ -122,6 +126,8 @@ function Profile() {
             value={formulario.campus}
             onChange={alterarCampo}
             placeholder="Ex: Crateús"
+            autoComplete="address-level2"
+            enterKeyHint="next"
           />
         </label>
 
@@ -135,6 +141,8 @@ function Profile() {
             value={formulario.semestre}
             onChange={alterarCampo}
             placeholder="Ex: 2º semestre"
+            autoComplete="off"
+            enterKeyHint="done"
           />
         </label>
 

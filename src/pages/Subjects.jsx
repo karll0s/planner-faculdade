@@ -243,6 +243,7 @@ function Subjects() {
       {/* FORMULÁRIO */}
 
       <form
+        id="nova-materia"
         className="subject-form"
         onSubmit={salvar}
       >
@@ -272,6 +273,8 @@ function Subjects() {
               value={formulario.nome}
               onChange={alterarCampo}
               placeholder="Ex: Programação Orientada a Objetos"
+              autoComplete="off"
+              enterKeyHint="next"
             />
           </label>
 
@@ -284,6 +287,9 @@ function Subjects() {
               value={formulario.codigo}
               onChange={alterarCampo}
               placeholder="Ex: TI001"
+              autoComplete="off"
+              autoCapitalize="characters"
+              enterKeyHint="next"
             />
           </label>
 
@@ -296,6 +302,8 @@ function Subjects() {
               value={formulario.professor}
               onChange={alterarCampo}
               placeholder="Nome do professor"
+              autoComplete="off"
+              enterKeyHint="next"
             />
           </label>
 
@@ -308,6 +316,8 @@ function Subjects() {
               value={formulario.sala}
               onChange={alterarCampo}
               placeholder="Ex: Sala 12"
+              autoComplete="off"
+              enterKeyHint="done"
             />
           </label>
 

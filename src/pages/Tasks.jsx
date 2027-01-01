@@ -295,6 +295,7 @@ function Tasks() {
       {/* FORMULÁRIO */}
 
       <form
+        id="nova-tarefa"
         className="task-form"
         onSubmit={salvar}
       >
@@ -322,6 +323,8 @@ function Tasks() {
               value={formulario.nome}
               onChange={alterarCampo}
               placeholder="Ex: Trabalho de POO"
+              autoComplete="off"
+              enterKeyHint="next"
             />
           </label>
 
@@ -393,6 +396,7 @@ function Tasks() {
             value={formulario.descricao}
             onChange={alterarCampo}
             placeholder="Detalhes da tarefa..."
+            enterKeyHint="done"
             rows="4"
           />
         </label>
@@ -436,6 +440,8 @@ function Tasks() {
               setBusca(event.target.value)
             }
             placeholder="🔎 Buscar por título, descrição ou matéria..."
+            autoComplete="off"
+            enterKeyHint="search"
           />
         </label>
 
