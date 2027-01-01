@@ -1,4 +1,4 @@
-# 📚 UFC Planner
+# 📚 Planner Universitário
 
 Planner acadêmico para organizar a vida na faculdade: matérias, grade de
 horários, tarefas, notas e média geral — com conta própria e dados salvos na
@@ -6,8 +6,8 @@ nuvem (Firebase), sincronizando entre aparelhos.
 
 **Site publicado:** https://karll0s.github.io/planner-faculdade/
 
-> Feito pensando nos alunos da UFC (campus Crateús), mas funciona para
-> qualquer curso: nome, curso, campus e semestre são editáveis no perfil.
+> Feito para qualquer curso e universidade: nome, curso, campus e
+> semestre são editáveis no perfil.
 
 ## Funcionalidades
 

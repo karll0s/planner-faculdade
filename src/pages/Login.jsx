@@ -41,7 +41,7 @@ function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h1>📚 UFC Planner</h1>
+        <h1>📚 Planner Universitário</h1>
 
         <p>Entre na sua conta</p>
 

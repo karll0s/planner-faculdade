@@ -24,9 +24,7 @@ function Header() {
 
       <div className="header-title">
 
-        <h1>📚 UFC Planner</h1>
-
-        <span>2.0</span>
+        <h1>📚 Planner Universitário</h1>
 
       </div>
 

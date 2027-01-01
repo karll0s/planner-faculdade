@@ -1,8 +1,8 @@
 {
-  "name": "planner-faculdade",
+  "name": "planner-universitario",
   "private": true,
   "version": "1.0.0",
-  "description": "UFC Planner — matérias, horários, tarefas e notas da faculdade em um só lugar (React + Vite + Firebase).",
+  "description": "Planner Universitário — matérias, horários, tarefas e notas da faculdade em um só lugar (React + Vite + Firebase).",
   "homepage": "https://karll0s.github.io/planner-faculdade/",
   "type": "module",
   "scripts": {
