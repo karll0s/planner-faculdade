@@ -63,7 +63,8 @@ nuvem (Firebase), sincronizando entre aparelhos.
 
 ## Como rodar localmente
 
-Pré-requisitos: Node.js 20+ e npm.
+Pré-requisitos: Node.js 20+ e npm para o site; para compilar/sincronizar o
+app Android com Capacitor, Node.js 24 (é o que o CI usa).
 
 ```bash
 git clone https://github.com/karll0s/planner-faculdade.git
@@ -138,6 +139,8 @@ planner-faculdade/
 ├── .github/workflows/              # CI: deploy (Pages) + android (APK)
 ├── capacitor.config.json           # configuração do app Android
 ├── firestore.rules                # regras de segurança do Firestore
+├── scripts/generate-icons.mjs     # gera os ícones do app/PWA
+├── docs/screenshots/              # prints usados neste README
 ├── index.html                     # página base (pt-BR)
 ├── public/favicon.svg
 └── src/
