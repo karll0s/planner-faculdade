@@ -12,33 +12,54 @@ export function SettingsProvider({ children }) {
   const { configuracoes } = usePlanner();
 
   useEffect(() => {
-  const root = document.documentElement;
+    const root = document.documentElement;
+    const consultaTema = window.matchMedia(
+      "(prefers-color-scheme: dark)"
+    );
 
-  let tema = configuracoes.tema;
+    function aplicarTema() {
+      let tema = configuracoes.tema;
 
-  if (tema === "automatico") {
-    const prefereEscuro =
-      window.matchMedia(
-        "(prefers-color-scheme: dark)"
-      ).matches;
+      if (tema === "automatico") {
+        tema = consultaTema.matches
+          ? "escuro"
+          : "claro";
+      }
 
-    tema = prefereEscuro
-      ? "escuro"
-      : "claro";
-  }
+      root.dataset.tema = tema;
+      // Faz controles nativos (calendário, scrollbar) acompanharem o tema.
+      root.style.colorScheme =
+        tema === "claro" ? "light" : "dark";
+    }
 
-  root.dataset.tema = tema;
+    aplicarTema();
 
-  root.style.setProperty(
-    "--cor-destaque",
-    configuracoes.corDestaque
-  );
+    // No tema automático, acompanha a troca de tema do sistema
+    // sem precisar recarregar a página.
+    if (configuracoes.tema === "automatico") {
+      consultaTema.addEventListener(
+        "change",
+        aplicarTema
+      );
+    }
 
-  root.classList.toggle(
-    "modo-compacto",
-    configuracoes.modoCompacto
-  );
-}, [configuracoes]);
+    root.style.setProperty(
+      "--cor-destaque",
+      configuracoes.corDestaque
+    );
+
+    root.classList.toggle(
+      "modo-compacto",
+      configuracoes.modoCompacto
+    );
+
+    return () => {
+      consultaTema.removeEventListener(
+        "change",
+        aplicarTema
+      );
+    };
+  }, [configuracoes]);
 
   return (
     <SettingsContext.Provider

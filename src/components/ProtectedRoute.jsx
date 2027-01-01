@@ -5,7 +5,11 @@ function ProtectedRoute() {
   const { usuario, carregando } = useAuth();
 
   if (carregando) {
-    return <h2>Carregando...</h2>;
+    return (
+      <div className="page" role="status">
+        <h2>Carregando...</h2>
+      </div>
+    );
   }
 
   if (!usuario) {

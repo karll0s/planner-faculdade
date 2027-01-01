@@ -32,6 +32,8 @@ function Tasks() {
   const [editandoId, setEditandoId] =
     useState(null);
 
+  const [busca, setBusca] = useState("");
+
   function alterarCampo(event) {
     const { name, value } = event.target;
 
@@ -49,10 +51,16 @@ function Tasks() {
     return;
   }
 
+  const dados = {
+    ...formulario,
+    nome: formulario.nome.trim(),
+    descricao: formulario.descricao.trim(),
+  };
+
   if (editandoId !== null) {
-    editarTarefa(editandoId, formulario);
+    editarTarefa(editandoId, dados);
   } else {
-    adicionarTarefa(formulario);
+    adicionarTarefa(dados);
   }
 
   limpar();
@@ -100,17 +108,49 @@ function Tasks() {
     if (tarefa.concluida) return false;
     if (!tarefa.data) return false;
 
-    const hoje =
-      new Date()
-        .toISOString()
-        .split("T")[0];
+    // Data local (toISOString usa UTC e marcava a tarefa de hoje
+    // como atrasada no fim da noite no Brasil).
+    const agora = new Date();
+    const hoje = [
+      agora.getFullYear(),
+      String(agora.getMonth() + 1).padStart(2, "0"),
+      String(agora.getDate()).padStart(2, "0"),
+    ].join("-");
 
     return tarefa.data < hoje;
   }
 
   const tarefasFiltradas = useMemo(() => {
+    const termo = busca
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
     return tarefas
       .filter((tarefa) => {
+        if (termo) {
+          const materia = materias.find(
+            (item) =>
+              String(item.id) ===
+              String(tarefa.materiaId)
+          );
+
+          const texto = [
+            tarefa.nome,
+            tarefa.descricao,
+            materia?.nome,
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+
+          if (!texto.includes(termo)) {
+            return false;
+          }
+        }
 
         if (
           filtro === "pendentes" &&
@@ -161,8 +201,10 @@ function Tasks() {
       });
   }, [
     tarefas,
+    materias,
     filtro,
     prioridadeFiltro,
+    busca,
   ]);
 
   function formatarData(data) {
@@ -383,10 +425,25 @@ function Tasks() {
       {/* FILTROS */}
 
       <div className="task-filters">
+        <label className="search-field">
+          <span className="sr-only">
+            Buscar tarefa
+          </span>
+          <input
+            type="search"
+            value={busca}
+            onChange={(event) =>
+              setBusca(event.target.value)
+            }
+            placeholder="🔎 Buscar por título, descrição ou matéria..."
+          />
+        </label>
 
         <div className="task-filter-group">
 
           <button
+            type="button"
+            aria-pressed={filtro === "todas"}
             className={
               filtro === "todas"
                 ? "active"
@@ -400,6 +457,8 @@ function Tasks() {
           </button>
 
           <button
+            type="button"
+            aria-pressed={filtro === "pendentes"}
             className={
               filtro === "pendentes"
                 ? "active"
@@ -413,6 +472,8 @@ function Tasks() {
           </button>
 
           <button
+            type="button"
+            aria-pressed={filtro === "concluidas"}
             className={
               filtro === "concluidas"
                 ? "active"
@@ -426,6 +487,8 @@ function Tasks() {
           </button>
 
           <button
+            type="button"
+            aria-pressed={filtro === "atrasadas"}
             className={
               filtro === "atrasadas"
                 ? "active"
@@ -441,6 +504,7 @@ function Tasks() {
         </div>
 
         <select
+          aria-label="Filtrar por prioridade"
           value={prioridadeFiltro}
           onChange={(event) =>
             setPrioridadeFiltro(
@@ -511,6 +575,13 @@ function Tasks() {
                 >
 
                   <button
+                    type="button"
+                    aria-pressed={tarefa.concluida}
+                    aria-label={
+                      tarefa.concluida
+                        ? `Marcar ${tarefa.nome} como pendente`
+                        : `Concluir ${tarefa.nome}`
+                    }
                     className="task-checkbox"
                     onClick={() =>
                       alternarTarefa(
@@ -581,19 +652,23 @@ function Tasks() {
                   <div className="task-actions">
 
                     <button
+                      type="button"
                       onClick={() =>
                         editar(tarefa)
                       }
                       title="Editar"
+                      aria-label={`Editar ${tarefa.nome}`}
                     >
                       ✏️
                     </button>
 
                     <button
+                      type="button"
                       onClick={() =>
                         excluir(tarefa.id)
                       }
                       title="Excluir"
+                      aria-label={`Excluir ${tarefa.nome}`}
                     >
                       🗑️
                     </button>

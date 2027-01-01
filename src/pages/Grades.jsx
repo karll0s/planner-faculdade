@@ -13,12 +13,16 @@ function Grades() {
     materias,
     notas,
     adicionarNota,
+    editarNota,
     removerNota,
     carregando,
   } = usePlanner();
 
   const [formulario, setFormulario] =
     useState(FORMULARIO_INICIAL);
+
+  const [editandoId, setEditandoId] =
+    useState(null);
 
   function alterarCampo(event) {
     const { name, value } = event.target;
@@ -42,6 +46,11 @@ function Grades() {
       return;
     }
 
+    if (formulario.valor === "") {
+      alert("Digite o valor da nota.");
+      return;
+    }
+
     const valor = Number(formulario.valor);
     const peso = Number(formulario.peso);
 
@@ -62,50 +71,57 @@ function Grades() {
       return;
     }
 
-    adicionarNota({
+    const dados = {
       nome: formulario.nome.trim(),
       materiaId: formulario.materiaId,
       valor,
       peso,
-    });
+    };
 
-    setFormulario(FORMULARIO_INICIAL);
-  }
-
-  function nomeMateria(id) {
-    const materia = materias.find(
-      (item) =>
-        String(item.id) === String(id)
-    );
-
-    return materia?.nome || "Sem matéria";
-  }
-
-  function calcularMedia(materiaId) {
-    const notasMateria = notas.filter(
-      (nota) =>
-        String(nota.materiaId) ===
-        String(materiaId)
-    );
-
-    if (notasMateria.length === 0) {
-      return null;
+    if (editandoId !== null) {
+      editarNota(editandoId, dados);
+    } else {
+      adicionarNota(dados);
     }
 
-    let soma = 0;
-    let pesos = 0;
+    limpar();
+  }
 
-    notasMateria.forEach((nota) => {
-      const valor = Number(nota.valor) || 0;
-      const peso = Number(nota.peso) || 1;
+  function editar(nota) {
+    setEditandoId(nota.id);
 
-      soma += valor * peso;
-      pesos += peso;
+    setFormulario({
+      nome: nota.nome || "",
+      materiaId: String(nota.materiaId ?? ""),
+      valor: String(nota.valor ?? ""),
+      peso: String(nota.peso ?? "1"),
     });
 
-    return pesos > 0
-      ? soma / pesos
-      : null;
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }
+
+  function limpar() {
+    setFormulario({ ...FORMULARIO_INICIAL });
+    setEditandoId(null);
+  }
+
+  function excluir(nota) {
+    if (
+      !window.confirm(
+        `Excluir a avaliação "${nota.nome}"?`
+      )
+    ) {
+      return;
+    }
+
+    removerNota(nota.id);
+
+    if (editandoId === nota.id) {
+      limpar();
+    }
   }
 
   function situacao(media) {
@@ -125,6 +141,31 @@ function Grades() {
   }
 
   const materiasComNotas = useMemo(() => {
+    function calcularMedia(materiaId) {
+      const notasMateria = notas.filter(
+        (nota) =>
+          String(nota.materiaId) ===
+          String(materiaId)
+      );
+
+      if (notasMateria.length === 0) {
+        return null;
+      }
+
+      let soma = 0;
+      let pesos = 0;
+
+      notasMateria.forEach((nota) => {
+        const valor = Number(nota.valor) || 0;
+        const peso = Number(nota.peso) || 1;
+
+        soma += valor * peso;
+        pesos += peso;
+      });
+
+      return pesos > 0 ? soma / pesos : null;
+    }
+
     return materias.map((materia) => ({
       ...materia,
       media: calcularMedia(materia.id),
@@ -226,7 +267,11 @@ function Grades() {
       >
 
         <div className="grade-form-header">
-          <h3>➕ Nova avaliação</h3>
+          <h3>
+            {editandoId !== null
+              ? "✏️ Editar avaliação"
+              : "➕ Nova avaliação"}
+          </h3>
 
           <p>
             Cadastre uma prova, trabalho ou atividade.
@@ -302,12 +347,26 @@ function Grades() {
 
         </div>
 
-        <button
-          type="submit"
-          className="primary-button"
-        >
-          ➕ Adicionar nota
-        </button>
+        <div className="grade-form-actions">
+          <button
+            type="submit"
+            className="primary-button"
+          >
+            {editandoId !== null
+              ? "💾 Salvar alterações"
+              : "➕ Adicionar nota"}
+          </button>
+
+          {editandoId !== null && (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={limpar}
+            >
+              Cancelar
+            </button>
+          )}
+        </div>
 
       </form>
 
@@ -417,16 +476,29 @@ function Grades() {
                             ).toFixed(2)}
                           </strong>
 
-                          <button
-                            onClick={() =>
-                              removerNota(
-                                nota.id
-                              )
-                            }
-                            title="Excluir nota"
-                          >
-                            🗑️
-                          </button>
+                          <span className="grade-row-actions">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                editar(nota)
+                              }
+                              title="Editar nota"
+                              aria-label={`Editar ${nota.nome}`}
+                            >
+                              ✏️
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                excluir(nota)
+                              }
+                              title="Excluir nota"
+                              aria-label={`Excluir ${nota.nome}`}
+                            >
+                              🗑️
+                            </button>
+                          </span>
 
                         </div>
 

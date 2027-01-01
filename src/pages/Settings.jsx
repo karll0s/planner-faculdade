@@ -1,5 +1,8 @@
-import { useEffect, useState } from "react";
-import { usePlanner } from "../context/PlannerContext";
+import { useState } from "react";
+import {
+  usePlanner,
+  configuracoesPadrao,
+} from "../context/PlannerContext";
 
 function Settings() {
   const {
@@ -8,22 +11,16 @@ function Settings() {
     carregando,
   } = usePlanner();
 
-  const [formulario, setFormulario] =
-    useState(configuracoes);
+  // null = ainda não editou: mostra as configurações salvas.
+  const [edicao, setEdicao] = useState(null);
+
+  const formulario = edicao ?? configuracoes;
 
   const [salvando, setSalvando] =
     useState(false);
 
   const [mensagem, setMensagem] =
     useState("");
-
-  useEffect(() => {
-    if (!carregando) {
-      setFormulario({
-        ...configuracoes,
-      });
-    }
-  }, [configuracoes, carregando]);
 
   function alterarCampo(event) {
     const {
@@ -33,13 +30,13 @@ function Settings() {
       checked,
     } = event.target;
 
-    setFormulario((atual) => ({
-      ...atual,
+    setEdicao({
+      ...formulario,
       [name]:
         type === "checkbox"
           ? checked
           : value,
-    }));
+    });
   }
 
   function alterarNumero(event) {
@@ -48,14 +45,24 @@ function Settings() {
       value,
     } = event.target;
 
-    setFormulario((atual) => ({
-      ...atual,
+    setEdicao({
+      ...formulario,
       [name]: Number(value),
-    }));
+    });
   }
 
   async function salvar(event) {
     event.preventDefault();
+
+    if (
+      Number(formulario.horaInicio) >=
+      Number(formulario.horaFim)
+    ) {
+      setMensagem(
+        "❌ O horário inicial precisa ser menor que o horário final."
+      );
+      return;
+    }
 
     setSalvando(true);
     setMensagem("");
@@ -65,6 +72,7 @@ function Settings() {
         formulario
       );
 
+      setEdicao(null);
       setMensagem(
         "✅ Configurações salvas!"
       );
@@ -78,16 +86,10 @@ function Settings() {
   }
 
   function restaurarPadrao() {
-    setFormulario({
-      tema: "escuro",
-      corDestaque: "#8b5cf6",
-      primeiroDiaSemana:
-        "segunda",
-      formatoHora: "24h",
-      horaInicio: 7,
-      horaFim: 23,
-      modoCompacto: false,
-    });
+    setEdicao({ ...configuracoesPadrao });
+    setMensagem(
+      "Valores padrão restaurados. Clique em salvar para aplicar."
+    );
   }
 
   if (carregando) {
@@ -396,7 +398,10 @@ function Settings() {
         </div>
 
         {mensagem && (
-          <p className="settings-message">
+          <p
+            className="settings-message"
+            role="status"
+          >
             {mensagem}
           </p>
         )}

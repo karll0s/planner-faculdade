@@ -43,7 +43,7 @@ const itens = [
 function Sidebar() {
   return (
     <aside className="sidebar">
-      <nav>
+      <nav aria-label="Navegação principal">
         {itens.map((item) => (
           <NavLink
             key={item.to}
@@ -55,7 +55,10 @@ function Sidebar() {
                 : "nav-item"
             }
           >
-            <span className="nav-icon">
+            <span
+              className="nav-icon"
+              aria-hidden="true"
+            >
               {item.icon}
             </span>
 

@@ -20,6 +20,13 @@ export function AuthProvider({ children }) {
       (usuarioAtual) => {
         setUsuario(usuarioAtual);
         setCarregando(false);
+      },
+      (error) => {
+        // Sem este callback, um erro do Auth deixaria o app
+        // preso na tela de "Carregando...".
+        console.error("Erro de autenticação:", error);
+        setUsuario(null);
+        setCarregando(false);
       }
     );
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { usePlanner } from "../context/PlannerContext";
 import SubjectCard from "../components/SubjectCard";
 
@@ -57,6 +57,28 @@ function Subjects() {
 
   const [editandoId, setEditandoId] =
     useState(null);
+
+  const [busca, setBusca] = useState("");
+
+  const materiasFiltradas = useMemo(() => {
+    const termo = busca
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+    if (!termo) return materias;
+
+    return materias.filter((materia) =>
+      [materia.nome, materia.codigo, materia.professor]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .includes(termo)
+    );
+  }, [materias, busca]);
 
   function alterarCampo(event) {
     const { name, value } = event.target;
@@ -138,13 +160,18 @@ function Subjects() {
       }
     }
 
+    const dados = {
+      ...formulario,
+      nome: formulario.nome.trim(),
+      codigo: formulario.codigo.trim(),
+      professor: formulario.professor.trim(),
+      sala: formulario.sala.trim(),
+    };
+
     if (editandoId !== null) {
-      editarMateria(
-        editandoId,
-        formulario
-      );
+      editarMateria(editandoId, dados);
     } else {
-      adicionarMateria(formulario);
+      adicionarMateria(dados);
     }
 
     limparFormulario();
@@ -182,7 +209,7 @@ function Subjects() {
 
   function excluir(id) {
     const confirmar = window.confirm(
-      "Tem certeza que deseja excluir esta matéria?"
+      "Excluir esta matéria? As notas dela também serão apagadas e as tarefas ficarão sem matéria."
     );
 
     if (!confirmar) return;
@@ -318,6 +345,7 @@ function Subjects() {
                 >
 
                   <select
+                    aria-label="Dia da aula"
                     value={horario.dia}
                     onChange={(event) =>
                       alterarHorario(
@@ -341,6 +369,7 @@ function Subjects() {
 
                   <input
                     type="time"
+                    aria-label="Horário de início"
                     value={horario.inicio}
                     onChange={(event) =>
                       alterarHorario(
@@ -355,6 +384,7 @@ function Subjects() {
 
                   <input
                     type="time"
+                    aria-label="Horário de fim"
                     value={horario.fim}
                     onChange={(event) =>
                       alterarHorario(
@@ -374,6 +404,7 @@ function Subjects() {
                         removerHorario(index)
                       }
                       title="Remover horário"
+                      aria-label="Remover este horário"
                     >
                       ×
                     </button>
@@ -468,6 +499,22 @@ function Subjects() {
           </div>
         </div>
 
+        {materias.length > 0 && (
+          <label className="search-field">
+            <span className="sr-only">
+              Buscar matéria
+            </span>
+            <input
+              type="search"
+              value={busca}
+              onChange={(event) =>
+                setBusca(event.target.value)
+              }
+              placeholder="🔎 Buscar por nome, código ou professor..."
+            />
+          </label>
+        )}
+
         {materias.length === 0 ? (
 
           <div className="subjects-empty">
@@ -486,7 +533,7 @@ function Subjects() {
 
           <div className="subjects-cards">
 
-            {materias.map((materia) => (
+            {materiasFiltradas.map((materia) => (
 
               <SubjectCard
                 key={materia.id}
@@ -500,6 +547,17 @@ function Subjects() {
           </div>
 
         )}
+
+        {materias.length > 0 &&
+          materiasFiltradas.length === 0 && (
+            <div className="subjects-empty">
+              <span>🔎</span>
+              <h3>Nenhuma matéria encontrada</h3>
+              <p>
+                Tente outro termo de busca.
+              </p>
+            </div>
+          )}
 
       </div>
 

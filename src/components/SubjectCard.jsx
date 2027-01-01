@@ -15,13 +15,15 @@ function SubjectCard({
   const horarios =
     materia.horarios?.length > 0
       ? materia.horarios
-      : [
-          {
-            dia: materia.dia,
-            inicio: materia.inicio,
-            fim: materia.fim,
-          },
-        ];
+      : materia.dia
+        ? [
+            {
+              dia: materia.dia,
+              inicio: materia.inicio,
+              fim: materia.fim,
+            },
+          ]
+        : [];
 
   return (
     <article
@@ -94,6 +96,7 @@ function SubjectCard({
         <button
           type="button"
           onClick={() => onEdit(materia)}
+          aria-label={`Editar ${materia.nome}`}
         >
           ✏️ Editar
         </button>
@@ -103,6 +106,7 @@ function SubjectCard({
           onClick={() =>
             onDelete(materia.id)
           }
+          aria-label={`Excluir ${materia.nome}`}
         >
           🗑️ Excluir
         </button>

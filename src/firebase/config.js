@@ -1,5 +1,8 @@
 import { initializeApp } from "firebase/app";
 
+// Configuração pública do app web no Firebase. A apiKey de um app web
+// não é um segredo: quem protege os dados são as regras do Firestore
+// (veja firestore.rules) e os domínios autorizados no Firebase Auth.
 const firebaseConfig = {
   apiKey: "AIzaSyAtAzl6iglabaFm393IKPML6bXhG7N8_mI",
   authDomain: "planner-ufc.firebaseapp.com",
@@ -10,7 +13,5 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-
-console.log("🔥 Firebase conectado!");
 
 export default app;

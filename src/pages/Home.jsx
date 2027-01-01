@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Link } from "react-router-dom";
 import { usePlanner } from "../context/PlannerContext";
 
 function Home() {
@@ -87,6 +88,61 @@ function Home() {
       .slice(0, 5);
   }, [tarefasPendentes]);
 
+  const tarefasAtrasadas = useMemo(() => {
+    const agora = new Date();
+    const hoje = [
+      agora.getFullYear(),
+      String(agora.getMonth() + 1).padStart(2, "0"),
+      String(agora.getDate()).padStart(2, "0"),
+    ].join("-");
+
+    return tarefasPendentes.filter(
+      (tarefa) => tarefa.data && tarefa.data < hoje
+    ).length;
+  }, [tarefasPendentes]);
+
+  const aulasHoje = useMemo(() => {
+    const dias = [
+      "domingo",
+      "segunda",
+      "terca",
+      "quarta",
+      "quinta",
+      "sexta",
+      "sabado",
+    ];
+
+    const hoje = dias[new Date().getDay()];
+    const aulas = [];
+
+    materias.forEach((materia) => {
+      const horarios =
+        materia.horarios?.length > 0
+          ? materia.horarios
+          : materia.dia
+            ? [
+                {
+                  dia: materia.dia,
+                  inicio: materia.inicio,
+                  fim: materia.fim,
+                },
+              ]
+            : [];
+
+      horarios.forEach((horario) => {
+        if (horario.dia === hoje) {
+          aulas.push({ materia, horario });
+        }
+      });
+    });
+
+    return aulas.sort((a, b) =>
+      String(a.horario.inicio).localeCompare(
+        String(b.horario.inicio)
+      )
+    );
+  }, [materias]);
+
   function getSituacao(media) {
     if (media === null) return "Sem notas";
     if (media >= 7) return "Aprovado";
@@ -147,6 +203,14 @@ function Home() {
           <div>
             <span>Tarefas pendentes</span>
             <strong>{tarefasPendentes.length}</strong>
+            {tarefasAtrasadas > 0 && (
+              <small className="dashboard-card-alert">
+                🚨 {tarefasAtrasadas}{" "}
+                {tarefasAtrasadas === 1
+                  ? "atrasada"
+                  : "atrasadas"}
+              </small>
+            )}
           </div>
         </div>
 
@@ -179,6 +243,53 @@ function Home() {
 
       </div>
 
+      {/* AULAS DE HOJE */}
+      <section className="dashboard-section aulas-hoje">
+        <div className="section-title">
+          <div>
+            <h3>🎓 Aulas de hoje</h3>
+            <p>Sua grade do dia</p>
+          </div>
+
+          <Link
+            className="dashboard-link"
+            to="/horarios"
+          >
+            Ver horários
+          </Link>
+        </div>
+
+        {aulasHoje.length === 0 ? (
+          <div className="empty-state">
+            <span>🌴</span>
+            <p>Nenhuma aula hoje. Aproveite!</p>
+          </div>
+        ) : (
+          <div className="dashboard-task-list">
+            {aulasHoje.map(({ materia, horario }, index) => (
+              <div
+                className="dashboard-task"
+                key={`${materia.id}-${index}`}
+              >
+                <div>
+                  <strong>{materia.nome}</strong>
+                  <span>
+                    {materia.sala
+                      ? `📍 ${materia.sala}`
+                      : materia.professor ||
+                        "Sem sala cadastrada"}
+                  </span>
+                </div>
+
+                <time>
+                  {horario.inicio} – {horario.fim}
+                </time>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* CONTEÚDO */}
       <div className="dashboard-grid">
 
@@ -198,6 +309,12 @@ function Home() {
               <p>
                 Nenhuma tarefa pendente!
               </p>
+              <Link
+                className="dashboard-link"
+                to="/tarefas"
+              >
+                Adicionar tarefa
+              </Link>
             </div>
           ) : (
             <div className="dashboard-task-list">
@@ -254,6 +371,12 @@ function Home() {
               <p>
                 Você ainda não cadastrou matérias.
               </p>
+              <Link
+                className="dashboard-link"
+                to="/materias"
+              >
+                Cadastrar matéria
+              </Link>
             </div>
           ) : (
             <div className="dashboard-subject-list">

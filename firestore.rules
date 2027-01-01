@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// Cada usuário só lê e escreve o próprio documento users/{uid},
+// onde o planner guarda perfil, matérias, tarefas, notas e
+// configurações. Publique com: firebase deploy --only firestore:rules
+// (ou cole no console do Firebase → Firestore → Regras).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid;
+    }
+
+    // Qualquer outro caminho fica fechado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

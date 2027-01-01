@@ -40,10 +40,12 @@ function Header() {
           </span>
 
           <button
+            type="button"
             onClick={fazerLogout}
             title="Sair"
+            aria-label="Sair da conta"
           >
-            🚪
+            <span aria-hidden="true">🚪</span>
             <span className="logout-text">
               Sair
             </span>

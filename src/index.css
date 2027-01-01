@@ -3456,3 +3456,183 @@ main {
     font-size: 9px;
   }
 }
+/* =========================
+   MELHORIAS DE ACESSIBILIDADE
+   E COMPONENTES NOVOS
+========================= */
+
+/* Texto só para leitores de tela */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Link "pular para o conteúdo" (aparece ao navegar com Tab) */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--cor-destaque);
+  color: #fff;
+  border-radius: 0 0 10px 0;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+/* Foco visível para navegação por teclado */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Aviso de erro de sincronização */
+.app-error {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border: 1px solid #7f1d1d;
+  border-radius: 10px;
+  background: #2a0d0d;
+  color: #fca5a5;
+}
+
+:root[data-tema="claro"] .app-error {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+/* Campos de login/cadastro com rótulo */
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.auth-switch {
+  margin-top: 18px;
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.auth-switch a {
+  color: var(--cor-destaque);
+  font-weight: 700;
+}
+
+.auth-card button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Busca (tarefas e matérias) */
+.search-field {
+  display: block;
+  flex: 1 1 260px;
+}
+
+.search-field input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--fundo-input);
+  color: var(--texto);
+  font-size: 15px;
+}
+
+.subjects-list .search-field {
+  margin-bottom: 16px;
+}
+
+/* Dashboard: aulas de hoje, alerta e links */
+.aulas-hoje {
+  margin-bottom: 20px;
+}
+
+.dashboard-card-alert {
+  display: block;
+  margin-top: 4px;
+  color: #f87171;
+  font-weight: 700;
+}
+
+.dashboard-link {
+  color: var(--cor-destaque);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dashboard-link:hover {
+  text-decoration: underline;
+}
+
+.empty-state .dashboard-link {
+  display: inline-block;
+  margin-top: 10px;
+}
+
+/* Notas: ações da linha e do formulário */
+.grade-row-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.grade-form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Horários: coluna de hoje em destaque */
+.schedule-day-header.today {
+  color: var(--cor-destaque);
+  box-shadow: inset 0 -3px 0 var(--cor-destaque);
+}
+
+.schedule-cell.today {
+  background: color-mix(
+    in srgb,
+    var(--cor-destaque) 8%,
+    transparent
+  );
+}
+
+.aulas-hoje .section-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.task-filters {
+  flex-wrap: wrap;
+}

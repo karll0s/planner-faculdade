@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { usePlanner } from "../context/PlannerContext";
 
 function Profile() {
@@ -8,37 +8,28 @@ function Profile() {
     carregando,
   } = usePlanner();
 
-  const [formulario, setFormulario] = useState({
-    nome: "",
-    curso: "",
-    campus: "",
-    semestre: "",
-  });
+  // null = ainda não editou: mostra o perfil carregado.
+  // Ao digitar, guarda a edição separada.
+  const [edicao, setEdicao] = useState(null);
+
+  const formulario = edicao ?? {
+    nome: perfil?.nome || "",
+    curso: perfil?.curso || "",
+    campus: perfil?.campus || "",
+    semestre: perfil?.semestre || "",
+  };
 
   const [salvando, setSalvando] = useState(false);
   const [mensagem, setMensagem] = useState("");
-
-  // Quando o perfil terminar de carregar,
-  // coloca os dados no formulário.
-  useEffect(() => {
-    if (!carregando) {
-      setFormulario({
-        nome: perfil?.nome || "",
-        curso: perfil?.curso || "",
-        campus: perfil?.campus || "",
-        semestre: perfil?.semestre || "",
-      });
-    }
-  }, [perfil, carregando]);
 
 
   function alterarCampo(event) {
     const { name, value } = event.target;
 
-    setFormulario((atual) => ({
-      ...atual,
+    setEdicao({
+      ...formulario,
       [name]: value,
-    }));
+    });
   }
 
 
@@ -49,11 +40,17 @@ function Profile() {
     setSalvando(true);
 
     try {
-      await salvarPerfil(formulario);
+      await salvarPerfil({
+        nome: formulario.nome.trim(),
+        curso: formulario.curso.trim(),
+        campus: formulario.campus.trim(),
+        semestre: formulario.semestre.trim(),
+      });
 
+      setEdicao(null);
       setMensagem("✅ Perfil salvo com sucesso!");
 
-    } catch (error) {
+    } catch {
       setMensagem(
         "❌ Não foi possível salvar o perfil."
       );
@@ -153,7 +150,10 @@ function Profile() {
 
 
         {mensagem && (
-          <p className="profile-message">
+          <p
+            className="profile-message"
+            role="status"
+          >
             {mensagem}
           </p>
         )}

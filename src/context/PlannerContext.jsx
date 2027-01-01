@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -14,7 +15,7 @@ import {
 
 const PlannerContext = createContext();
 
-const configuracoesPadrao = {
+export const configuracoesPadrao = {
   tema: "escuro",
   corDestaque: "#8b5cf6",
   primeiroDiaSemana: "segunda",
@@ -31,6 +32,19 @@ const perfilPadrao = {
   semestre: "",
 };
 
+// IDs únicos mesmo criando vários itens no mesmo milissegundo
+// (Date.now() sozinho podia repetir). IDs antigos (números) continuam
+// funcionando: as comparações do app já usam String(id).
+function gerarId() {
+  if (window.crypto?.randomUUID) {
+    return window.crypto.randomUUID();
+  }
+
+  return `${Date.now()}-${Math.random()
+    .toString(36)
+    .slice(2)}`;
+}
+
 export function PlannerProvider({ children }) {
   const {
     usuario,
@@ -46,103 +60,118 @@ export function PlannerProvider({ children }) {
     useState(configuracoesPadrao);
 
   const [carregando, setCarregando] = useState(true);
-  const [dadosCarregados, setDadosCarregados] =
-    useState(false);
+  const [erro, setErro] = useState("");
+
+  // Para qual usuário os dados atuais foram carregados. Evita salvar
+  // os dados de uma conta por cima da outra ao trocar de login.
+  const [carregadoParaUid, setCarregadoParaUid] =
+    useState(null);
+
+  // Última versão conhecida como salva no Firestore (JSON). É o que
+  // impede o loop salvar → snapshot → salvar → snapshot... que
+  // queimava escrita no Firestore sem nenhuma mudança real.
+  const ultimoSincronizado = useRef(null);
+
+  const dadosCarregados =
+    Boolean(usuario) &&
+    carregadoParaUid === usuario.uid;
 
   useEffect(() => {
-    if (carregandoAuth) return;
-
-    if (!usuario) {
-      setMaterias([]);
-      setTarefas([]);
-      setNotas([]);
-      setPerfil(perfilPadrao);
-      setConfiguracoes(configuracoesPadrao);
-
-      setDadosCarregados(false);
-      setCarregando(false);
-
+    if (carregandoAuth || !usuario) {
       return;
     }
-
-    setCarregando(true);
-    setDadosCarregados(false);
-
-    console.log(
-      "☁️ Conectando ao Firestore..."
-    );
 
     const cancelar = observarDados(
       usuario.uid,
       (dados) => {
-        console.log(
-          "📦 Dados recebidos:",
-          dados
+        const normalizados = {
+          perfil: {
+            ...perfilPadrao,
+            ...(dados.perfil || {}),
+          },
+          materias: dados.materias || [],
+          tarefas: dados.tarefas || [],
+          notas: dados.notas || [],
+          configuracoes: {
+            ...configuracoesPadrao,
+            ...(dados.configuracoes || {}),
+          },
+        };
+
+        ultimoSincronizado.current =
+          JSON.stringify(normalizados);
+
+        setPerfil(normalizados.perfil);
+        setMaterias(normalizados.materias);
+        setTarefas(normalizados.tarefas);
+        setNotas(normalizados.notas);
+        setConfiguracoes(
+          normalizados.configuracoes
         );
 
-        setMaterias(dados.materias || []);
-        setTarefas(dados.tarefas || []);
-        setNotas(dados.notas || []);
-
-        setPerfil(
-          dados.perfil || perfilPadrao
-        );
-
-        setConfiguracoes({
-          ...configuracoesPadrao,
-          ...(dados.configuracoes || {}),
-        });
-
-        setDadosCarregados(true);
+        setCarregadoParaUid(usuario.uid);
         setCarregando(false);
+        setErro("");
+      },
+      () => {
+        setCarregando(false);
+        setErro(
+          "Não foi possível carregar seus dados. Verifique sua conexão e recarregue a página."
+        );
       }
     );
 
-    return () => {
-      console.log(
-        "🔌 Desconectando do Firestore..."
-      );
-
-      cancelar();
-    };
+    return cancelar;
   }, [usuario, carregandoAuth]);
 
+  // Salvamento automático (com uma pequena espera para agrupar
+  // mudanças rápidas em uma escrita só).
   useEffect(() => {
+    if (!dadosCarregados) {
+      return;
+    }
+
+    const dados = {
+      perfil,
+      materias,
+      tarefas,
+      notas,
+      configuracoes,
+    };
+
+    const serializado = JSON.stringify(dados);
+
     if (
-      !usuario ||
-      carregandoAuth ||
-      carregando ||
-      !dadosCarregados
+      serializado ===
+      ultimoSincronizado.current
     ) {
       return;
     }
 
-    async function salvar() {
-      try {
-        console.log(
-          "💾 Salvando dados..."
-        );
+    const temporizador = setTimeout(
+      async () => {
+        try {
+          await salvarDados(usuario.uid, dados);
 
-        await salvarDados(usuario.uid, {
-          perfil,
-          materias,
-          tarefas,
-          notas,
-          configuracoes,
-        });
+          ultimoSincronizado.current =
+            serializado;
 
-        console.log(
-          "✅ Dados salvos!"
-        );
-      } catch (error) {
-        console.error(
-          "❌ Erro ao salvar dados:",
-          error
-        );
-      }
-    }
+          setErro("");
+        } catch (error) {
+          console.error(
+            "Erro ao salvar dados:",
+            error
+          );
 
-    salvar();
+          setErro(
+            "Não foi possível salvar suas alterações. Verifique sua conexão."
+          );
+        }
+      },
+      600
+    );
+
+    return () => clearTimeout(temporizador);
   }, [
     perfil,
     materias,
@@ -150,10 +179,27 @@ export function PlannerProvider({ children }) {
     notas,
     configuracoes,
     usuario,
-    carregandoAuth,
-    carregando,
     dadosCarregados,
   ]);
+
+  // Marca um campo como já sincronizado após um salvamento direto
+  // (perfil/configurações), para o salvamento automático não repetir.
+  function marcarSincronizado(campo, valor) {
+    if (!ultimoSincronizado.current) return;
+
+    try {
+      const dados = JSON.parse(
+        ultimoSincronizado.current
+      );
+
+      dados[campo] = valor;
+
+      ultimoSincronizado.current =
+        JSON.stringify(dados);
+    } catch {
+      ultimoSincronizado.current = null;
+    }
+  }
 
   // =========================
   // MATÉRIAS
@@ -163,22 +209,20 @@ export function PlannerProvider({ children }) {
     setMaterias((atual) => [
       ...atual,
       {
-        id: Date.now(),
         ...materia,
+        id: gerarId(),
       },
     ]);
   }
 
-  function editarMateria(
-    id,
-    dadosAtualizados
-  ) {
+  function editarMateria(id, dadosAtualizados) {
     setMaterias((atual) =>
       atual.map((materia) =>
-        materia.id === id
+        String(materia.id) === String(id)
           ? {
               ...materia,
               ...dadosAtualizados,
+              id: materia.id,
             }
           : materia
       )
@@ -189,7 +233,24 @@ export function PlannerProvider({ children }) {
     setMaterias((atual) =>
       atual.filter(
         (materia) =>
-          materia.id !== id
+          String(materia.id) !== String(id)
+      )
+    );
+
+    // Notas da matéria são removidas junto; tarefas continuam
+    // existindo, só ficam sem matéria.
+    setNotas((atual) =>
+      atual.filter(
+        (nota) =>
+          String(nota.materiaId) !== String(id)
+      )
+    );
+
+    setTarefas((atual) =>
+      atual.map((tarefa) =>
+        String(tarefa.materiaId) === String(id)
+          ? { ...tarefa, materiaId: "" }
+          : tarefa
       )
     );
   }
@@ -202,9 +263,9 @@ export function PlannerProvider({ children }) {
     setTarefas((atual) => [
       ...atual,
       {
-        id: Date.now(),
         concluida: false,
         ...tarefa,
+        id: gerarId(),
       },
     ]);
   }
@@ -212,11 +273,10 @@ export function PlannerProvider({ children }) {
   function alternarTarefa(id) {
     setTarefas((atual) =>
       atual.map((tarefa) =>
-        tarefa.id === id
+        String(tarefa.id) === String(id)
           ? {
               ...tarefa,
-              concluida:
-                !tarefa.concluida,
+              concluida: !tarefa.concluida,
             }
           : tarefa
       )
@@ -227,21 +287,19 @@ export function PlannerProvider({ children }) {
     setTarefas((atual) =>
       atual.filter(
         (tarefa) =>
-          tarefa.id !== id
+          String(tarefa.id) !== String(id)
       )
     );
   }
 
-  function editarTarefa(
-    id,
-    dadosAtualizados
-  ) {
+  function editarTarefa(id, dadosAtualizados) {
     setTarefas((atual) =>
       atual.map((tarefa) =>
-        tarefa.id === id
+        String(tarefa.id) === String(id)
           ? {
               ...tarefa,
               ...dadosAtualizados,
+              id: tarefa.id,
             }
           : tarefa
       )
@@ -256,17 +314,31 @@ export function PlannerProvider({ children }) {
     setNotas((atual) => [
       ...atual,
       {
-        id: Date.now(),
         ...nota,
+        id: gerarId(),
       },
     ]);
+  }
+
+  function editarNota(id, dadosAtualizados) {
+    setNotas((atual) =>
+      atual.map((nota) =>
+        String(nota.id) === String(id)
+          ? {
+              ...nota,
+              ...dadosAtualizados,
+              id: nota.id,
+            }
+          : nota
+      )
+    );
   }
 
   function removerNota(id) {
     setNotas((atual) =>
       atual.filter(
         (nota) =>
-          nota.id !== id
+          String(nota.id) !== String(id)
       )
     );
   }
@@ -277,34 +349,15 @@ export function PlannerProvider({ children }) {
 
   async function salvarPerfil(dados) {
     if (!usuario) {
-      console.error(
-        "❌ Usuário não está logado."
-      );
-
-      return;
+      throw new Error("Usuário não está logado.");
     }
 
-    try {
-      await salvarDados(
-        usuario.uid,
-        {
-          perfil: dados,
-        }
-      );
+    await salvarDados(usuario.uid, {
+      perfil: dados,
+    });
 
-      setPerfil(dados);
-
-      console.log(
-        "✅ Perfil salvo no Firebase!"
-      );
-    } catch (error) {
-      console.error(
-        "❌ Erro ao salvar perfil:",
-        error
-      );
-
-      throw error;
-    }
+    marcarSincronizado("perfil", dados);
+    setPerfil(dados);
   }
 
   // =========================
@@ -315,52 +368,42 @@ export function PlannerProvider({ children }) {
     novasConfiguracoes
   ) {
     if (!usuario) {
-      console.error(
-        "❌ Usuário não está logado."
-      );
-
-      return;
+      throw new Error("Usuário não está logado.");
     }
 
-    try {
-      setConfiguracoes(
-        novasConfiguracoes
-      );
+    await salvarDados(usuario.uid, {
+      configuracoes: novasConfiguracoes,
+    });
 
-      await salvarDados(
-        usuario.uid,
-        {
-          configuracoes:
-            novasConfiguracoes,
-        }
-      );
+    marcarSincronizado(
+      "configuracoes",
+      novasConfiguracoes
+    );
 
-      console.log(
-        "✅ Configurações salvas!"
-      );
-    } catch (error) {
-      console.error(
-        "❌ Erro ao salvar configurações:",
-        error
-      );
-
-      throw error;
-    }
+    setConfiguracoes(novasConfiguracoes);
   }
+
+  // Sem login, expõe os padrões (nunca os dados da conta anterior).
+  const logado = Boolean(usuario);
 
   return (
     <PlannerContext.Provider
       value={{
-        perfil,
-        materias,
-        tarefas,
-        notas,
-        configuracoes,
+        perfil: logado ? perfil : perfilPadrao,
+        materias: logado ? materias : [],
+        tarefas: logado ? tarefas : [],
+        notas: logado ? notas : [],
+        configuracoes: logado
+          ? configuracoes
+          : configuracoesPadrao,
 
         salvarPerfil,
         salvarConfiguracoes,
 
-        carregando,
+        carregando:
+          carregandoAuth ||
+          (logado && carregando && !dadosCarregados),
+        erro,
 
         adicionarMateria,
         editarMateria,
@@ -372,6 +415,7 @@ export function PlannerProvider({ children }) {
         editarTarefa,
 
         adicionarNota,
+        editarNota,
         removerNota,
       }}
     >
@@ -381,7 +425,5 @@ export function PlannerProvider({ children }) {
 }
 
 export function usePlanner() {
-  return useContext(
-    PlannerContext
-  );
+  return useContext(PlannerContext);
 }

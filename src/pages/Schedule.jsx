@@ -81,6 +81,9 @@ function Schedule() {
     configuracoes?.primeiroDiaSemana ??
     "segunda";
 
+  const diaHojeId =
+    DIAS[new Date().getDay()].id;
+
   /*
    * Organiza os dias de acordo com
    * a configuração escolhida.
@@ -232,7 +235,16 @@ function Schedule() {
                 (dia) => (
                   <div
                     key={dia.id}
-                    className="schedule-day-header"
+                    className={`schedule-day-header${
+                      dia.id === diaHojeId
+                        ? " today"
+                        : ""
+                    }`}
+                    aria-current={
+                      dia.id === diaHojeId
+                        ? "date"
+                        : undefined
+                    }
                   >
                     <span className="day-full">
                       {dia.nome}
@@ -264,7 +276,11 @@ function Schedule() {
                     (dia) => (
                       <div
                         key={`${dia.id}-${hora}`}
-                        className="schedule-cell"
+                        className={`schedule-cell${
+                          dia.id === diaHojeId
+                            ? " today"
+                            : ""
+                        }`}
                       />
                     )
                   )}
