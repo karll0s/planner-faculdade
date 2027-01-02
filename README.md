@@ -194,11 +194,12 @@ junto com os ícones (gerados de `public/favicon.svg` por
 - **APK assinado com chave de debug** (a do CI, que muda a cada build):
   ao atualizar, pode ser preciso desinstalar o app antes de instalar a
   versão nova. Os dados não se perdem — é só entrar de novo. Assinatura de
-  release persistente e Play Store ficam para depois.
-- **Testes só dos cálculos por enquanto:** os cálculos de notas/médias e
-  as regras de situação têm testes automatizados (`npm test`, Vitest, em
-  `src/utils/__tests__/`); o resto da verificação continua sendo lint +
-  build no CI e uso real.
+  release persistente e Play Store ficam para depois — o plano está em
+  [`docs/assinatura-android.md`](docs/assinatura-android.md).
+- **Testes dos cálculos e da checagem de atualização:** notas/médias,
+  regras de situação e a lógica de aviso de nova versão têm testes
+  automatizados (`npm test`, Vitest — 27 testes); o resto da verificação
+  continua sendo lint + build no CI e uso real.
 - **Um documento por usuário:** simples e suficiente para o meu uso, mas
   significa que todo o histórico de matérias/tarefas/notas vive em um único
   documento do Firestore (que tem limite de 1 MiB).
@@ -210,7 +211,7 @@ junto com os ícones (gerados de `public/favicon.svg` por
 - [x] Testes automatizados dos cálculos de notas/médias e das regras de
       situação (aprovado/recuperação/reprovado) — `npm test`
 - [ ] Assinatura de release persistente para o APK (atualizar sem
-      desinstalar)
+      desinstalar) — plano em [`docs/assinatura-android.md`](docs/assinatura-android.md)
 - [ ] Versionamento mais claro das releases Android
 - [ ] Avaliar cache offline para leitura sem conexão
 
