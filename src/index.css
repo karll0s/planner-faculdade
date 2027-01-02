@@ -3113,14 +3113,14 @@ main {
 ========================= */
 
 :root[data-tema="claro"] {
-  --fundo: #f5f5f5;
-  --fundo-card: #ffffff;
-  --fundo-input: #eeeeee;
+  --fundo: #eef2f5;
+  --fundo-card: #f8fafc;
+  --fundo-input: #e2eaf0;
 
-  --texto: #181818;
-  --texto-secundario: #666666;
+  --texto: #0a1226;
+  --texto-secundario: #46586b;
 
-  --borda: #dddddd;
+  --borda: #d8e2ea;
 }
 
 :root[data-tema="claro"] body {
@@ -3139,12 +3139,12 @@ main {
 }
 
 :root[data-tema="claro"] .sidebar a {
-  color: #555;
+  color: #46586b;
 }
 
 :root[data-tema="claro"] .sidebar a:hover {
-  background: #eeeeee;
-  color: #111;
+  background: #e2eaf0;
+  color: #0a1226;
 }
 
 :root[data-tema="claro"] input,
@@ -3737,7 +3737,7 @@ textarea {
 }
 
 :root[data-tema="claro"] .sidebar a.active {
-  color: #111;
+  color: #0a1226;
 }
 
 .main-content {
