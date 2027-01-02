@@ -1,7 +1,7 @@
 {
   "name": "planner-universitario",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Planner Universitário — matérias, horários, tarefas e notas da faculdade em um só lugar (React + Vite + Firebase).",
   "homepage": "https://karll0s.github.io/planner-faculdade/",
   "type": "module",
@@ -16,6 +16,7 @@
   "dependencies": {
     "@capacitor/android": "^9.2.1",
     "@capacitor/app": "^9.0.3",
+    "@capacitor/browser": "^9.0.3",
     "@capacitor/core": "^9.2.1",
     "firebase": "^12.18.0",
     "react": "^19.2.8",

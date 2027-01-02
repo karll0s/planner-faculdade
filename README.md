@@ -106,10 +106,13 @@ O APK é compilado pelo workflow
 [`.github/workflows/android.yml`](.github/workflows/android.yml) e
 publicado na release fixa
 [`android`](https://github.com/karll0s/planner-faculdade/releases/tag/android).
-Ele é assinado com a chave de debug do CI, então ao atualizar pode ser
-preciso desinstalar o app antes de instalar a versão nova (os dados não se
-perdem: é só entrar de novo). Assinatura de release e Play Store ficam para
-depois.
+Ao abrir, o app confere se saiu uma versão nova nessa release e, se
+tiver, mostra um aviso "Nova versão disponível" com botão para baixar
+o APK atualizado (na web isso não acontece: o site já é sempre a
+versão mais recente). Ele é assinado com a chave de debug do CI, então ao
+atualizar pode ser preciso desinstalar o app antes de instalar a versão
+nova (os dados não se perdem: é só entrar de novo). Assinatura de release
+e Play Store ficam para depois.
 
 ## Firebase
 

@@ -4,6 +4,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
 import MobileNav from "./MobileNav";
+import UpdateBanner from "./UpdateBanner";
 import { usePlanner } from "../context/PlannerContext";
 
 function AppLayout() {
@@ -43,6 +44,8 @@ function AppLayout() {
         <Sidebar />
 
         <main className="main-content" id="conteudo">
+          <UpdateBanner />
+
           {erro && (
             <div className="app-error" role="alert">
               ⚠️ {erro}
