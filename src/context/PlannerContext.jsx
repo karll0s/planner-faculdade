@@ -17,7 +17,7 @@ const PlannerContext = createContext();
 
 export const configuracoesPadrao = {
   tema: "escuro",
-  corDestaque: "#8b5cf6",
+  corDestaque: "#2DD4BF",
   primeiroDiaSemana: "segunda",
   formatoHora: "24h",
   horaInicio: 7,
