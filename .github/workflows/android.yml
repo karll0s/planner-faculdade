@@ -1,6 +1,6 @@
 # Compila o APK Android (Capacitor) e publica na release fixa "android",
 # para o link de download ser estável:
-# https://github.com/karll0s/planner-faculdade/releases/download/android/planner-universitario.apk
+# https://github.com/karll0s/planner-universitario/releases/download/android/planner-universitario.apk
 #
 # A pasta android/ não fica no repositório: é gerada aqui com
 # `cap add android`. Os ícones também são gerados aqui, a partir de
@@ -54,7 +54,7 @@ jobs:
         run: echo "VITE_APP_VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
 
       # Build web com base '/' (origem https://localhost no Capacitor),
-      # diferente do build do GitHub Pages, que usa '/planner-faculdade/'.
+      # diferente do build do GitHub Pages, que usa '/planner-universitario/'.
       # VITE_APP_BUILD é o número desta execução: é ele que o app
       # compara com o "build: N" das notas da release para avisar de
       # atualização (comparar datas daria falso positivo, pois o
