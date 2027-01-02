@@ -33,6 +33,8 @@ jobs:
       - name: Verificar o código (lint)
         run: npm run lint
 
+  - run: npm test
+
       - name: Gerar o site
         run: npm run build
 
