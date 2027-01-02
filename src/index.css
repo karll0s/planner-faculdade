@@ -4472,9 +4472,7 @@ textarea {
   outline-offset: 2px;
 }
 
-/* Transição de tema estilo flashbang */
+/* Transição de tema suave (sem flashbang) */
 body,.sidebar,.header,.dashboard-card,.subject-card,.task-card,.grade-card,.settings-section,input,select,textarea{transition:background-color .45s ease,color .45s ease,border-color .45s ease}
-#flashbang{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9999}
-#flashbang.ativo{animation:flashbang .55s ease-out}
 @keyframes flashbang{0%{opacity:0}12%{opacity:.92}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#flashbang{display:none}}
