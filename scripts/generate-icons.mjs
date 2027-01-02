@@ -18,7 +18,7 @@ import sharp from 'sharp'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const source = path.join(root, 'public', 'favicon.svg')
-const background = '#151515'
+const background = '#060A14'
 
 async function render(size, destination) {
   await mkdir(path.dirname(destination), { recursive: true })
