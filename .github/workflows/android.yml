@@ -113,7 +113,7 @@ jobs:
         run: cp android/app/build/outputs/apk/debug/app-debug.apk planner-universitario.apk
 
       - name: Publicar APK como artefato
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: planner-universitario-apk
           path: planner-universitario.apk
