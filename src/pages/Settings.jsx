@@ -158,42 +158,7 @@ function Settings() {
               </select>
             </label>
 
-            <label className="settings-field">
-              <span>
-                Cor de destaque
-              </span>
-
-              <div className="color-swatches">
-                {[
-                  ["Teal", "#2DD4BF"],
-                  ["Teal claro", "#5EEAD4"],
-                  ["Roxo aurora", "#7C5CFF"],
-                  ["Azul aurora", "#38BDF8"],
-                  ["Índigo", "#818CF8"],
-                  ["Menta", "#34D399"],
-                ].map(([nome, cor]) => (
-                  <button
-                    key={cor}
-                    type="button"
-                    title={nome}
-                    aria-label={`Cor de destaque: ${nome}`}
-                    className={
-                      formulario.corDestaque?.toLowerCase() ===
-                      cor.toLowerCase()
-                        ? "swatch ativa"
-                        : "swatch"
-                    }
-                    style={{ background: cor }}
-                    onClick={() =>
-                      setEdicao({
-                        ...formulario,
-                        corDestaque: cor,
-                      })
-                    }
-                  />
-                ))}
-              </div>
-            </label>
+            
 
           </div>
 

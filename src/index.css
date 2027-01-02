@@ -4471,8 +4471,3 @@ textarea {
   outline: 2px solid var(--cor-destaque);
   outline-offset: 2px;
 }
-
-/* Cor de destaque: opções fechadas da paleta */
-.color-swatches{display:flex;gap:10px;flex-wrap:wrap;padding:6px 0}
-.color-swatches .swatch{width:38px;height:38px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
-.color-swatches .swatch.ativa{border-color:var(--texto);box-shadow:0 0 0 3px var(--fundo),0 0 0 5px var(--texto-secundario)}

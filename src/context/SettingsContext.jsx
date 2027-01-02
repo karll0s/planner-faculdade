@@ -43,10 +43,7 @@ export function SettingsProvider({ children }) {
       );
     }
 
-    root.style.setProperty(
-      "--cor-destaque",
-      configuracoes.corDestaque
-    );
+    root.style.setProperty("--cor-destaque", "#2DD4BF");
 
     root.classList.toggle(
       "modo-compacto",
