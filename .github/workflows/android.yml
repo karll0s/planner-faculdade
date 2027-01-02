@@ -8,6 +8,12 @@
 # Assinatura: debug keystore do CI (instalável por sideload). Como a
 # chave muda a cada compilação, atualizar pode exigir desinstalar antes;
 # assinatura de release/Play Store é passo futuro.
+#
+# Aviso de atualização no app: o número desta execução
+# (github.run_number) é injetado no build como VITE_APP_BUILD e
+# gravado nas notas da release numa linha "build: N". Ao abrir, o app
+# consulta a release e avisa se o build publicado for maior que o
+# instalado (src/updateCheck.js).
 name: Android (APK)
 
 on:
@@ -42,9 +48,21 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Versão do package.json para injetar no build (o app usa para
+      # saber a própria versão; o número de build vai no env abaixo).
+      - name: Definir versão do app
+        run: echo "VITE_APP_VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+
       # Build web com base '/' (origem https://localhost no Capacitor),
       # diferente do build do GitHub Pages, que usa '/planner-faculdade/'.
+      # VITE_APP_BUILD é o número desta execução: é ele que o app
+      # compara com o "build: N" das notas da release para avisar de
+      # atualização (comparar datas daria falso positivo, pois o
+      # upload do asset é sempre depois da compilação).
       - name: Build web para o Capacitor
+        env:
+          VITE_APP_VERSION: ${{ env.VITE_APP_VERSION }}
+          VITE_APP_BUILD: ${{ github.run_number }}
         run: npm run build:android
 
       - name: Gerar projeto Android
@@ -108,6 +126,8 @@ jobs:
         run: |
           VERSION="$(node -p "require('./package.json').version")"
           NOTES="APK do Planner Universitário v$VERSION (compilado do commit $GITHUB_SHA).
+
+          build: $GITHUB_RUN_NUMBER
 
           Assinado com a chave de debug do CI: ao atualizar, pode ser preciso desinstalar o app antes (os dados ficam no Firebase, é só entrar de novo)."
           if gh release view android > /dev/null 2>&1; then
