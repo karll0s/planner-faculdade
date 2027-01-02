@@ -18,10 +18,10 @@ import { Capacitor } from "@capacitor/core";
 // silenciosa — atualização é um aviso, nunca um erro na tela.
 
 export const URL_DOWNLOAD_APK =
-  "https://github.com/karll0s/planner-faculdade/releases/download/android/planner-universitario.apk";
+  "https://github.com/karll0s/planner-universitario/releases/download/android/planner-universitario.apk";
 
 const URL_API_RELEASE =
-  "https://api.github.com/repos/karll0s/planner-faculdade/releases/tags/android";
+  "https://api.github.com/repos/karll0s/planner-universitario/releases/tags/android";
 
 // Uma checagem por abertura, reaproveitando o resultado por algumas
 // horas para não bater na API a cada troca de tela/reabertura rápida.

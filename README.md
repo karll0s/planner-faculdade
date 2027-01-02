@@ -4,9 +4,9 @@ Planner acadêmico para organizar a vida na faculdade: matérias, grade de
 horários, tarefas, notas e média geral — com conta própria e dados salvos na
 nuvem (Firebase), sincronizando entre aparelhos.
 
-**Site publicado:** https://karll0s.github.io/planner-faculdade/
+**Site publicado:** https://karll0s.github.io/planner-universitario/
 
-**App Android (APK):** [baixar o Planner Universitário para Android](https://github.com/karll0s/planner-faculdade/releases/download/android/planner-universitario.apk)
+**App Android (APK):** [baixar o Planner Universitário para Android](https://github.com/karll0s/planner-universitario/releases/download/android/planner-universitario.apk)
 
 > Feito para qualquer curso e universidade: nome, curso, campus e
 > semestre são editáveis no perfil.
@@ -67,8 +67,8 @@ Pré-requisitos: Node.js 20+ e npm para o site; para compilar/sincronizar o
 app Android com Capacitor, Node.js 24 (é o que o CI usa).
 
 ```bash
-git clone https://github.com/karll0s/planner-faculdade.git
-cd planner-faculdade
+git clone https://github.com/karll0s/planner-universitario.git
+cd planner-universitario
 npm install
 npm run dev
 ```
@@ -82,7 +82,7 @@ Outros comandos:
 ```bash
 npm run lint     # verifica o código com ESLint
 npm run build    # gera a versão de produção em dist/
-npm run preview  # pré-visualiza o build (em /planner-faculdade/)
+npm run preview  # pré-visualiza o build (em /planner-universitario/)
 ```
 
 ## Publicação (deploy)
@@ -91,21 +91,21 @@ Todo push na branch `main` dispara o workflow
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), que roda o
 lint, gera o build e publica no **GitHub Pages**. Como o Pages não conhece as
 rotas do React Router, o workflow copia o `index.html` para `404.html`, então
-links diretos como `/planner-faculdade/tarefas` também funcionam.
+links diretos como `/planner-universitario/tarefas` também funcionam.
 
 ## Android (APK)
 
 O planner também é um app Android de verdade, empacotado com
 [Capacitor](https://capacitorjs.com/) a partir do mesmo código React.
 
-**[Baixar o APK](https://github.com/karll0s/planner-faculdade/releases/download/android/planner-universitario.apk)**
+**[Baixar o APK](https://github.com/karll0s/planner-universitario/releases/download/android/planner-universitario.apk)**
 — é só instalar no celular e entrar com a mesma conta do site; os dados
 ficam no Firebase e sincronizam entre os aparelhos.
 
 O APK é compilado pelo workflow
 [`.github/workflows/android.yml`](.github/workflows/android.yml) e
 publicado na release fixa
-[`android`](https://github.com/karll0s/planner-faculdade/releases/tag/android).
+[`android`](https://github.com/karll0s/planner-universitario/releases/tag/android).
 Ao abrir, o app confere se saiu uma versão nova nessa release e, se
 tiver, mostra um aviso "Nova versão disponível" com botão para baixar
 o APK atualizado (na web isso não acontece: o site já é sempre a
@@ -138,7 +138,7 @@ Os dados de cada conta ficam em um único documento `users/{uid}` com
 ## Estrutura do projeto
 
 ```
-planner-faculdade/
+planner-universitario/
 ├── .github/workflows/              # CI: deploy (Pages) + android (APK)
 ├── capacitor.config.json           # configuração do app Android
 ├── firestore.rules                # regras de segurança do Firestore

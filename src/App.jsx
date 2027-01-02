@@ -40,7 +40,7 @@ function App() {
       <PlannerProvider>
         <SettingsProvider>
           {/* basename acompanha a base do Vite (GitHub Pages usa
-              /planner-faculdade/; em dev, a raiz). */}
+              /planner-universitario/; em dev, a raiz). */}
           <BrowserRouter basename={import.meta.env.BASE_URL}>
             <Suspense fallback={<CarregandoPagina />}>
               <Routes>
