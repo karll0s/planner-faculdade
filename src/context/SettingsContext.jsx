@@ -44,6 +44,12 @@ export function SettingsProvider({ children }) {
     }
 
     root.style.setProperty("--cor-destaque", "#2DD4BF");
+    let flash = document.getElementById("flashbang");
+    if (!flash) { flash = document.createElement("div"); flash.id = "flashbang"; document.body.appendChild(flash); }
+    if (root.dataset.temaAnterior && root.dataset.temaAnterior !== root.dataset.tema) {
+      flash.classList.remove("ativo"); void flash.offsetWidth; flash.classList.add("ativo");
+    }
+    root.dataset.temaAnterior = root.dataset.tema;
 
     root.classList.toggle(
       "modo-compacto",
