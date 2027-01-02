@@ -4401,3 +4401,73 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Aviso de atualização do app Android ---------- */
+/* No fluxo da página (acima do conteúdo): não cobre a navegação
+   inferior nem bloqueia o uso. Só aparece no APK. */
+
+.update-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid
+    color-mix(in srgb, var(--cor-destaque) 45%, var(--borda));
+  border-radius: 14px;
+  background: color-mix(
+    in srgb,
+    var(--cor-destaque) 14%,
+    var(--fundo-card)
+  );
+  color: var(--texto);
+}
+
+.update-banner-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.update-banner-texto span {
+  color: var(--texto-secundario);
+}
+
+.update-banner-baixar {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--cor-destaque);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.update-banner-fechar {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-secundario);
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.update-banner-baixar:focus-visible,
+.update-banner-fechar:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
+}

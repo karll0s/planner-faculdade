@@ -5,7 +5,7 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 // O build de produção é publicado no GitHub Pages em
-// https://karll0s.github.io/planner-faculdade/, por isso os assets
+// https://karll0s.github.io/planner-universitario/, por isso os assets
 // precisam do prefixo do repositório. Em desenvolvimento (npm run dev)
 // a base continua sendo a raiz. No app Android (Capacitor, origem
 // https://localhost) os assets também ficam na raiz: é o build com
@@ -15,7 +15,7 @@ const isCapacitorBuild = process.env.CAPACITOR === '1'
 
 export default defineConfig(({ command }) => ({
   plugins: [react()],
-  base: command === 'build' && !isCapacitorBuild ? '/planner-faculdade/' : '/',
+  base: command === 'build' && !isCapacitorBuild ? '/planner-universitario/' : '/',
   build: {
     rolldownOptions: {
       output: {
