@@ -28,7 +28,10 @@ function Header() {
         aria-label="Planner Universitário — ir para o início"
       >
         <span className="header-logo" aria-hidden="true">
-          📚
+          <img
+            src={`${import.meta.env.BASE_URL}icon-192.png`}
+            alt=""
+          />
         </span>
         <span className="header-name">
           Planner Universitário

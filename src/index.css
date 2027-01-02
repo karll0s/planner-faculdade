@@ -374,6 +374,14 @@ textarea:focus {
   font-size: 1.15rem;
 }
 
+.header-logo img {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  object-fit: cover;
+  vertical-align: middle;
+}
+
 .header-user {
   display: flex;
   align-items: center;
@@ -1804,11 +1812,24 @@ textarea:focus {
 }
 
 .auth-card h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   margin: 0;
   font-size: 1.55rem;
   font-weight: 800;
   letter-spacing: -0.01em;
   text-align: center;
+}
+
+.auth-logo {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 10px;
+  object-fit: cover;
+  vertical-align: middle;
 }
 
 .auth-card > p {

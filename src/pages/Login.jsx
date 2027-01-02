@@ -41,7 +41,14 @@ function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h1>📚 Planner Universitário</h1>
+        <h1>
+          <img
+            className="auth-logo"
+            src={`${import.meta.env.BASE_URL}icon-192.png`}
+            alt=""
+          />
+          Planner Universitário
+        </h1>
 
         <p>Entre na sua conta</p>
 
