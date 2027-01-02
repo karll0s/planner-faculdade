@@ -1,5 +1,7 @@
 # 📚 Planner Universitário
 
+![licença](https://img.shields.io/badge/licença-MIT-0A1226?style=flat-square&labelColor=060A14&color=2DD4BF) ![stack](https://img.shields.io/badge/stack-React%20%2B%20Firebase-0A1226?style=flat-square&labelColor=060A14&color=2DD4BF)
+
 Planner acadêmico para organizar a vida na faculdade: matérias, grade de
 horários, tarefas, notas e média geral — com conta própria e dados salvos na
 nuvem (Firebase), sincronizando entre aparelhos.
