@@ -1,6 +1,11 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { usePlanner } from "../context/PlannerContext";
+import {
+  mediaDaMateria,
+  mediaGeral as calcularMediaGeral,
+  situacaoDaMedia,
+} from "../utils/notas.js";
 
 function Home() {
   const {
@@ -20,59 +25,19 @@ function Home() {
   );
 
   // Calcula média de cada matéria
-  const mediasMaterias = useMemo(() => {
-    return materias.map((materia) => {
-      const notasMateria = notas.filter(
-        (nota) =>
-          String(nota.materiaId) === String(materia.id)
-      );
-
-      if (notasMateria.length === 0) {
-        return {
-          ...materia,
-          media: null,
-        };
-      }
-
-      let somaPesos = 0;
-      let somaNotas = 0;
-
-      notasMateria.forEach((nota) => {
-        const valor = Number(nota.valor) || 0;
-        const peso = Number(nota.peso) || 1;
-
-        somaNotas += valor * peso;
-        somaPesos += peso;
-      });
-
-      const media =
-        somaPesos > 0
-          ? somaNotas / somaPesos
-          : 0;
-
-      return {
+  const mediasMaterias = useMemo(
+    () =>
+      materias.map((materia) => ({
         ...materia,
-        media,
-      };
-    });
-  }, [materias, notas]);
+        media: mediaDaMateria(notas, materia.id),
+      })),
+    [materias, notas],
+  );
 
-  const mediaGeral = useMemo(() => {
-    const materiasComNota = mediasMaterias.filter(
-      (materia) => materia.media !== null
-    );
-
-    if (materiasComNota.length === 0) {
-      return null;
-    }
-
-    const soma = materiasComNota.reduce(
-      (total, materia) => total + materia.media,
-      0
-    );
-
-    return soma / materiasComNota.length;
-  }, [mediasMaterias]);
+  const mediaGeral = useMemo(
+    () => calcularMediaGeral(mediasMaterias),
+    [mediasMaterias],
+  );
 
   const proximasTarefas = useMemo(() => {
     return [...tarefasPendentes]
@@ -143,12 +108,7 @@ function Home() {
     );
   }, [materias]);
 
-  function getSituacao(media) {
-    if (media === null) return "Sem notas";
-    if (media >= 7) return "Aprovado";
-    if (media >= 4) return "Recuperação";
-    return "Reprovado";
-  }
+  const getSituacao = situacaoDaMedia;
 
   function formatarData(data) {
     if (!data) return "Sem data";

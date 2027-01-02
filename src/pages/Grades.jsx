@@ -1,5 +1,11 @@
 import { useMemo, useState } from "react";
 import { usePlanner } from "../context/PlannerContext";
+import {
+  mediaDaMateria,
+  mediaGeral as calcularMediaGeral,
+  notasDaMateria,
+  situacaoDaMedia,
+} from "../utils/notas.js";
 
 const FORMULARIO_INICIAL = {
   nome: "",
@@ -124,78 +130,22 @@ function Grades() {
     }
   }
 
-  function situacao(media) {
-    if (media === null) {
-      return "Sem notas";
-    }
+  const situacao = situacaoDaMedia;
 
-    if (media >= 7) {
-      return "Aprovado";
-    }
+  const materiasComNotas = useMemo(
+    () =>
+      materias.map((materia) => ({
+        ...materia,
+        media: mediaDaMateria(notas, materia.id),
+        notasMateria: notasDaMateria(notas, materia.id),
+      })),
+    [materias, notas],
+  );
 
-    if (media >= 4) {
-      return "Recuperação";
-    }
-
-    return "Reprovado";
-  }
-
-  const materiasComNotas = useMemo(() => {
-    function calcularMedia(materiaId) {
-      const notasMateria = notas.filter(
-        (nota) =>
-          String(nota.materiaId) ===
-          String(materiaId)
-      );
-
-      if (notasMateria.length === 0) {
-        return null;
-      }
-
-      let soma = 0;
-      let pesos = 0;
-
-      notasMateria.forEach((nota) => {
-        const valor = Number(nota.valor) || 0;
-        const peso = Number(nota.peso) || 1;
-
-        soma += valor * peso;
-        pesos += peso;
-      });
-
-      return pesos > 0 ? soma / pesos : null;
-    }
-
-    return materias.map((materia) => ({
-      ...materia,
-      media: calcularMedia(materia.id),
-      notasMateria: notas.filter(
-        (nota) =>
-          String(nota.materiaId) ===
-          String(materia.id)
-      ),
-    }));
-  }, [materias, notas]);
-
-  const mediaGeral = useMemo(() => {
-    const comNotas =
-      materiasComNotas.filter(
-        (materia) =>
-          materia.media !== null
-      );
-
-    if (comNotas.length === 0) {
-      return null;
-    }
-
-    const soma = comNotas.reduce(
-      (total, materia) =>
-        total + materia.media,
-      0
-    );
-
-    return soma / comNotas.length;
-  }, [materiasComNotas]);
+  const mediaGeral = useMemo(
+    () => calcularMediaGeral(materiasComNotas),
+    [materiasComNotas],
+  );
 
   if (carregando) {
     return (

@@ -128,6 +128,7 @@ domínio autorizado no Firebase.
 Outros comandos:
 
 ```bash
+npm test         # testes automatizados (Vitest): cálculos de notas/médias
 npm run lint     # verifica o código com ESLint
 npm run build    # gera a versão de produção em dist/
 npm run preview  # pré-visualiza o build (em /planner-universitario/)
@@ -194,9 +195,10 @@ junto com os ícones (gerados de `public/favicon.svg` por
   ao atualizar, pode ser preciso desinstalar o app antes de instalar a
   versão nova. Os dados não se perdem — é só entrar de novo. Assinatura de
   release persistente e Play Store ficam para depois.
-- **Sem testes automatizados ainda:** a verificação hoje é lint + build no
-  CI e uso real. Testes dos cálculos de média são o primeiro item do
-  roadmap.
+- **Testes só dos cálculos por enquanto:** os cálculos de notas/médias e
+  as regras de situação têm testes automatizados (`npm test`, Vitest, em
+  `src/utils/__tests__/`); o resto da verificação continua sendo lint +
+  build no CI e uso real.
 - **Um documento por usuário:** simples e suficiente para o meu uso, mas
   significa que todo o histórico de matérias/tarefas/notas vive em um único
   documento do Firestore (que tem limite de 1 MiB).
@@ -205,8 +207,8 @@ junto com os ícones (gerados de `public/favicon.svg` por
 
 ## Roadmap
 
-- [ ] Testes automatizados dos cálculos de notas/médias e das regras de
-      situação (aprovado/recuperação/reprovado)
+- [x] Testes automatizados dos cálculos de notas/médias e das regras de
+      situação (aprovado/recuperação/reprovado) — `npm test`
 - [ ] Assinatura de release persistente para o APK (atualizar sem
       desinstalar)
 - [ ] Versionamento mais claro das releases Android
@@ -232,9 +234,10 @@ planner-universitario/
     ├── components/                 # Header, Sidebar, layout, cards
     ├── context/                    # Auth, Planner (dados) e Settings
     ├── firebase/                   # config, auth e Firestore
-    └── pages/                      # Home, Schedule, Subjects, Tasks,
-                                    # Grades, Profile, Settings,
-                                    # Login, Register
+    ├── pages/                      # Home, Schedule, Subjects, Tasks,
+    │                               # Grades, Profile, Settings,
+    │                               # Login, Register
+    └── utils/notas.js              # cálculos de médias (+ testes em __tests__/)
 ```
 
 ## Licença
