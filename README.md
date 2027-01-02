@@ -43,8 +43,8 @@ nuvem (Firebase), sincronizando entre aparelhos.
   de destaque, primeiro dia da semana, formato de hora (24h/12h), intervalo
   da grade de horários e modo compacto.
 - **App Android:** o mesmo app empacotado com Capacitor, com APK
-  compilado automaticamente pelo GitHub Actions a cada push na `main`
-  (veja [Android (APK)](#android-apk)).
+  compilado pelo GitHub Actions ao rodar o workflow manualmente ou
+  publicar uma tag `v*` (veja [Android (APK)](#android-apk)).
 - **Mobile-first:** navegação inferior fixa no celular (Início, Horários,
   Tarefas, Matérias e "Mais" com Notas, Perfil e Configurações), alvos de
   toque grandes, formulários em uma coluna e respeito às áreas seguras do
